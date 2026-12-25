@@ -183,7 +183,7 @@ def _exchange(process, result):
 
     try:
         with process.stdin, process.stdout:
-            send("initialize", 0, {"clientInfo": {"name": "task_orchestrator", "version": "2.0.0"}})
+            send("initialize", 0, {"clientInfo": {"name": "task_orchestrator", "version": "4.0.0"}})
             _, initialized = read_response({0})
             if initialized is None:
                 result["warnings"].append("Codex App Server could not initialize.")

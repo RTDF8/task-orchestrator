@@ -43,7 +43,7 @@ Si prefieres instalar la habilidad por tu cuenta, descarga **`task-orchestrator-
 | Windows | Haz doble clic en `Install-Windows.cmd` o ejecuta `py -3.13 -I -B install.py` |
 | macOS / Linux | Ejecuta `python3 -I -B install.py` |
 
-Para pasar de v1, v2 o v3.0, ejecuta una vez el instalador 3.1 con `--update` para renovar la regla original del perfil. Las actualizaciones automáticas solo cambian los archivos de la habilidad. Revisa antes las modificaciones locales.
+Para actualizar desde 3.x o versiones anteriores, revisa el instalador 4.0 y ejecútalo una vez con `--update`. Se conservan las preferencias y se protegen las instrucciones personalizadas.
 
 De forma predeterminada, el instalador añade la habilidad, instala las bibliotecas de lectura opcionales en un entorno de Python aislado y crea una copia de seguridad de las instrucciones existentes antes de añadir una regla delimitada por marcadores a tu perfil de Codex. Usa `AGENTS.override.md` si contiene instrucciones y, en caso contrario, usa `AGENTS.md`. El cambio afecta a **todos los proyectos de ese perfil**. El chat sigue usando el modelo que elegiste.
 
@@ -64,7 +64,13 @@ Codex trabaja directamente por defecto. Las comprobaciones locales pueden comple
 
 Al delegar, la habilidad tiene en cuenta los modelos y niveles de razonamiento disponibles en tu cliente y perfil de Codex. Busca opciones que cumplan los requisitos de calidad de la tarea y tengan tarifas aplicables. Sopesa el coste de los errores, la entrada en caché, la salida, la transferencia de contexto y los reintentos. La verificación final queda en el chat principal. Puedes pedirle que trabaje sin agentes o que utilice un modelo concreto.
 
-## Novedades en la versión 3.1
+## Novedades en la versión 4.0
+
+**Coordinación de menor coste.** Una sesión Sol independiente integra los resultados. El modelo principal define los criterios de aceptación y comprueba la entrega.
+
+**Control con Python.** El programa distribuye el trabajo, espera y recoge archivos. Cada sesión recibe solo el texto asignado. El consumo observado puede detener tareas opcionales y aplazar la fase siguiente. Un turno puede superar el saldo disponible.
+
+El [ejecutor de equipos](task-orchestrator/references/team.md) requiere Codex CLI compatible y acceso con ChatGPT. La simulación no usa modelos. La ejecución real consume la cuota de suscripción.
 
 **Menos llamadas de preparación.** Agrupa lecturas y cálculos locales y conserva las pruebas necesarias. Si una estrategia aprendida pierde calidad o deja de ahorrar tokens o créditos en una comparación verificada, se retira.
 

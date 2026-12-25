@@ -1,26 +1,19 @@
 ---
 name: task-orchestrator
-description: Route expensive separable work in Codex when both tokens and credits can be saved. Also supports explicit routing, usage audits and strategy comparisons. Skip routine tasks, local one-pass work and single queries.
+description: Route costly separable Codex tasks when both tokens and credits can be saved. Run isolated parallel text jobs with a lower-cost coordinator and live budget checks. Also supports explicit routing, usage audits and strategy comparisons. Skip routine tasks, local one-pass work and single queries.
 ---
 
-# Task Orchestrator · 3.1
+# Task Orchestrator · 4.0
 
-Keep the current chat model. Respect user constraints, permissions, specialist skills and required checks. Workers never delegate or repeat setup. For advice, direct work or one-pass analysis, skip planning, probes, measurements and extra agents. Use only a requested tool if applicable.
+Keep the user's current chat model. Follow their budget, access, quality and model constraints. Workers never delegate or repeat setup. For advice, deterministic work or single-pass analysis, skip preflight and agents. Reuse valid evidence and combine independent reads. Keep decisions and final verification in the main chat.
 
-## Decide before spending
+## Choose a path
 
-Combine independent reads, filter at source and verify locally. Reuse valid evidence. If one reliable pass suffices, stop here. Require a concrete reason a worker can process much less context than a **well-optimized direct solution**. Keep high-risk decisions in the main chat.
-
-For a credible split, check eligible models and efforts. Once per task use Python 3.11+ from outside the installed skill, replacing placeholders with current estimates:
-
-~~~sh
-python3 -I -B <skill>/scripts/orchestrate.py plan --brief --task TASK --size SIZE --risk RISK --leader MODEL --eligible ID ... --work INPUT CACHED OUTPUT --worker-work INPUT CACHED OUTPUT
-~~~
-
-Include cumulative context, setup, handoff, retries and final checks. Raise defaults for larger contexts. [Options, native snapshots and updates](references/adaptive.md). On update reload once. Missing evidence, warnings or inadequate savings mean direct work. Apply relevant supported strategies only. Never spend on discretionary experiments automatically.
-
-**Delegate only a recommended substantial step** unless explicitly directed otherwise. Use one isolated worker (`fork_turns="none"`, selected model and effort). Give the goal, permitted sources, scope, checks and compact return format. Default to read-only work. Reuse that worker for corrections.
+- Prefer direct work unless a split has a concrete advantage over efficient direct completion. Never inflate the baseline. For high risk, unknown permissions, a request to avoid agents or missing evidence, stay direct.
+- For one substantial independent step use [adaptive routing](references/adaptive.md). Run `orchestrate.py plan --brief` once. Delegate only on a recommendation or explicit direction. Use the chosen model and effort with `fork_turns="none"` and a narrow assignment.
+- For independent text, data or code artifacts and a shared integration step, use the [local team runner](references/team.md) if delegation is authorized and Codex CLI is available. The program dispatches isolated jobs, waits, meters and relays compact handoffs to a separate Sol coordinator. Never send the parent history. Run one command, avoid model-driven polling. Require the projected margin in both tokens and credits after reserves. Only an explicit user request for multiple agents permits `--force-team`. It never overrides budget, quality or permission limits.
+- For a live run use only trusted briefs and expressly scoped inputs. Check the latest compatible release on eligible tasks per settings. Stop discretionary work on overrun, missing counters or failures. Include spent work before considering recovery. Never retry a whole team automatically.
 
 ## Finish
 
-[Verify](references/checks.md) against primary evidence. With statistics on, [measure assigned workers](references/measurement.md) once after verification. [Compare strategies](references/harness.md) only with matched evidence. [Local tools](references/tools.md) support large files and usage audits. Preserve essential evidence and disclose limitations. Include a short route summary if `show_report` is enabled.
+Inspect artifacts before using them. [Verify](references/checks.md) against original evidence. Add host usage to the team receipt once. For native assignments [measure](references/measurement.md) each completed worker once. Separate estimates from observed counts and subscription limits. Apply [local experience](references/harness.md) to matched tasks only. No paid experiments by default. [Local tools](references/tools.md) support files and audits. Give one coherent answer with material limitations and a route summary when requested.

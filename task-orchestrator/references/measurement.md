@@ -1,5 +1,7 @@
 # Measure a completed Codex worker
 
+For [App Server teams](team.md), use the local receipt plus actual main-chat counters. The ephemeral threads can be missing from desktop logs. Match provider totals before combining any datasets. The receipt contains team usage only. Do not double-count the host reserve.
+
 With [local statistics](stats.md) enabled, run the meter after the worker finishes and its rollout has been written. Select the worker UUID from the current delegation tools, or use its exact agent path and a timezone-aware creation-time boundary from before it was spawned. If that path matches multiple workers, use the UUID. Run from the skill directory or use an absolute script path.
 
 ```text

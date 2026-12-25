@@ -43,7 +43,7 @@ To install yourself, download and extract **`task-orchestrator-X.Y.Z.zip`** from
 | Windows | Double-click `Install-Windows.cmd` or run `py -3.13 -I -B install.py` |
 | macOS / Linux | Run `python3 -I -B install.py` |
 
-Upgrading from v1, v2 or v3.0? Run the 3.1 installer once with `--update` to migrate the original profile rule. Automatic releases update skill files only. Review local customizations first.
+Upgrade from 3.x or earlier with the reviewed 4.0 installer and `--update`. Major versions require this one-time step. Existing preferences and custom instructions are protected.
 
 The default installer adds the skill, installs optional readers in an isolated Python environment and backs up existing instructions before adding a marked rule to your Codex profile. It uses a nonempty `AGENTS.override.md` first, then `AGENTS.md`. This affects **all projects in that profile**. Your selected chat model stays in place.
 
@@ -64,7 +64,13 @@ The profile starts with direct work. Local checks can finish without reading the
 
 For delegated work, the skill considers models and reasoning levels currently available to your Codex client and profile. It looks for options that meet the task’s quality requirements and have applicable pricing. It weighs the cost of mistakes, cached input, output, context transfer and retries. The main chat keeps the final check. You can ask it to skip agents or use a specific model.
 
-## What’s new in 3.1
+## What’s new in 4.0
+
+**A lower-cost coordinator.** A separate Sol session integrates independent work. The main model sets acceptance criteria and checks the result.
+
+**Programmatic orchestration.** Python dispatches jobs, waits and collects artifacts. Each isolated session receives just its assigned text. Usage events can stop optional work and hold the next phase. Single turns can exceed the remaining allowance.
+
+The [team runner](task-orchestrator/references/team.md) requires a compatible Codex CLI and ChatGPT login. Dry runs use no model. Live execution consumes subscription usage.
 
 **Skip unnecessary setup.** Combine file reads, calculate and check locally, and keep only essential evidence in context. A verified loss in quality, token savings or credit savings withdraws a learned choice.
 

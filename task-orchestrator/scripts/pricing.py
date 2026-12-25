@@ -134,7 +134,7 @@ def stored(file):
 
 def fetch_rates():
     """Fetch only the published Standard credit rates, without using or writing a cache."""
-    request = urllib.request.Request(URL, headers={"User-Agent": "codex-task-orchestrator/3"})
+    request = urllib.request.Request(URL, headers={"User-Agent": "codex-task-orchestrator/4"})
     limit = 2_000_000
     with urllib.request.urlopen(request, timeout=12) as res:
         page = res.read(limit + 1)

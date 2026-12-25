@@ -2,7 +2,11 @@
 
 [Overview](README.md) · [Русский](README.ru.md) · [All flags](task-orchestrator/references/tools.md)
 
-## Reproduce the 3.1 decision
+## Try the 4.0 team runner
+
+Use the [manifest and dry-run guide](task-orchestrator/references/team.md) to compare a team with a direct estimate. Live execution requires an explicit execution flag and consumes subscription usage.
+
+## Reproduce the single-worker decision
 
 Run `python3 -I -B tools/benchmark.py` from this repository. On Windows use `py -3.13`. The [seven offline scenarios](BENCHMARKS.md) exercise the installed planner logic with temporary settings and no model calls.
 

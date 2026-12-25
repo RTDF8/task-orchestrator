@@ -1,8 +1,10 @@
-# Adaptive routing in Task Orchestrator 3.1
+# Adaptive routing in Task Orchestrator 4.0
 
 Version 3 adds [tested strategies and local experience](harness.md), [growing context estimates](forecast.md) and [completed worker measurements](measurement.md).
 
 The coordinator uses Python 3.11+ for a structured decision and the client's own delegation tools. A recommendation by itself cannot launch workers, change the subscription or enforce a hard limit. An installed skill relies on Codex following its instructions.
+
+For independent text deliverables, see the [4.0 team supervisor](team.md). The single-worker planner below remains available.
 
 ## Start with direct work
 
