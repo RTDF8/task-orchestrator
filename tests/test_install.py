@@ -67,7 +67,7 @@ class InstallerTests(unittest.TestCase):
             self.primary.write_bytes(wrapped("V30_BLOCK"))
             self.run_installer()
             self.assertEqual(self.primary.read_bytes(), wrapped("BLOCK"))
-            self.assertEqual(activation["prepare"](self.home), [])
+            self.assertEqual(activation["prepare"](self.home.resolve()), [])
 
     def test_update_preserves_previous_skill(self):
         self.run_installer()
