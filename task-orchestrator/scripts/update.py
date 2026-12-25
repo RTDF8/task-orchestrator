@@ -27,7 +27,8 @@ RELEASE_FILES = frozenset({
     "install.py", "Install-Windows.cmd", "LICENSE", "README.md", "README.es.md",
     "README.ja.md", "README.ru.md", "README.zh-CN.md", "INSTALL.md", "INSTALL.ru.md",
     "INSTALL_FOR_AGENTS.md", "EXAMPLES.md", "BENCHMARKS.md", "assets/flow.svg",
-    "tools/benchmark.py",
+    "tools/benchmark.py", "tools/arena.py", "tools/workloads.py",
+    "tools/blind/build.py", "tools/blind/judge.py",
 })
 ESSENTIAL_FILES = {"SKILL.md", "VERSION", "scripts/requirements.txt", "scripts/update.py"}
 MODES = {"manual", "notify", "auto"}

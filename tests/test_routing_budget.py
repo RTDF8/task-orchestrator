@@ -27,7 +27,7 @@ class RouteBudgetTests(unittest.TestCase):
             direct_cost = 400000 + (size - size*cached//100)*200 + size*cached//100*10 + 500000
             worker_cost = (i - c + c*miss + 18000)*50 + c*(1-miss)*D("2.5") + 650*250
             route_cost = 400000 + 6700000 + 440000 + (1+retry)*worker_cost
-            keep = D("0.80") if mode == "performance" else D("0.90")
+            keep = D("0.80")
             expect = routed <= direct*keep and route_cost <= direct_cost*keep
             args = SimpleNamespace(
                 leader=LEADER, eligible=[WORKER], task="code", size="large", risk="normal",

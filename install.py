@@ -16,6 +16,7 @@ FILES = (
     "references/tools.md", "references/stats.md", "references/adaptive.md",
     "references/harness.md", "references/measurement.md", "references/forecast.md",
     "scripts/experience.py", "scripts/forecast.py", "scripts/harness.py",
+    "scripts/packing.py", "scripts/fast.py", "scripts/local_ops.py", "scripts/contract.py", "scripts/host.py", "references/fast.md",
     "scripts/session.py", "scripts/team.py", "references/team.md",
     "scripts/logprobe.py", "scripts/measure.py",
     "scripts/activate.py", "scripts/aggregate.py", "scripts/bridge.py",

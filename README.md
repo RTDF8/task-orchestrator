@@ -43,7 +43,7 @@ To install yourself, download and extract **`task-orchestrator-X.Y.Z.zip`** from
 | Windows | Double-click `Install-Windows.cmd` or run `py -3.13 -I -B install.py` |
 | macOS / Linux | Run `python3 -I -B install.py` |
 
-Upgrade from 3.x or earlier with the reviewed 4.0 installer and `--update`. Major versions require this one-time step. Existing preferences and custom instructions are protected.
+Upgrade from 4.x or earlier with the reviewed 5.0 installer and `--update`. Major versions require this one-time step. Existing preferences and custom instructions are protected.
 
 The default installer adds the skill, installs optional readers in an isolated Python environment and backs up existing instructions before adding a marked rule to your Codex profile. It uses a nonempty `AGENTS.override.md` first, then `AGENTS.md`. This affects **all projects in that profile**. Your selected chat model stays in place.
 
@@ -64,7 +64,15 @@ The profile starts with direct work. Local checks can finish without reading the
 
 For delegated work, the skill considers models and reasoning levels currently available to your Codex client and profile. It looks for options that meet the task’s quality requirements and have applicable pricing. It weighs the cost of mistakes, cached input, output, context transfer and retries. The main chat keeps the final check. You can ask it to skip agents or use a specific model.
 
-## What’s new in 4.0
+## What’s new in 5.0
+
+**Measured on 20 standalone requests.** Both arms passed 20/20. The gateway used 45.97% fewer tokens and 51.25% fewer estimated Standard credits. Excluding eight exact local operations, the savings were 22.25% and 38.85%. Four large logs and exports drove most of that gain. Two requests cost slightly more. [Results and limits](BENCHMARKS.md)
+
+**Before a chat.** The [optional file gateway](task-orchestrator/references/fast.md) can answer a precise CSV, JSON or text question locally. For example, `Sum column "hours".` returns the exact total with a receipt. A miss is offline by default. Allow subscription use explicitly with `--execute`.
+
+**One attempt at a time.** Supply an acceptance contract to try a qualified lower-cost model. If the check fails, the primary model gets one attempt within budget. The receipt includes both. Without a contract, a model request stays with the primary model.
+
+**In a regular chat.** The profile rule favors reuse and local checks. An installed skill cannot avoid the first chat turn. The [paired evaluation](BENCHMARKS.md) measures the separate gateway. Its numbers do not predict savings across all Codex chats.
 
 **A lower-cost coordinator.** A separate Sol session integrates independent work. The main model sets acceptance criteria and checks the result.
 
@@ -98,7 +106,7 @@ Codex sessions on the same subscription share account usage. The credit estimate
 
 **Task Orchestrator compares suitable options before launching a worker.** Among options that meet your quality requirements and constraints, it favors the lowest estimated total cost. The estimate accounts for cache reuse, handoff, review and possible retries.
 
-The planner requires at least 10% savings in **both tokens and credits** after overhead, or 20% in Performance. With equal context or missing evidence, work stays in the main chat. The second example assumes an isolated worker can avoid replaying a large conversation.
+The planner requires at least **20% savings in both tokens and credits** after setup, retries and verification in every mode. With equal context or missing evidence, work stays in the main chat. The second example assumes an isolated worker can avoid replaying a large conversation.
 
 | Task | Main model only | With a worker | Skill’s choice |
 | --- | ---: | ---: | --- |

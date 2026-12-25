@@ -30,7 +30,7 @@ SCENARIOS = (
     Scenario("Warm cache", (1000000, 950000, 1000), "delegate", (500000, 475000, 1000), miss="0"),
     Scenario("Large QA report", (200000, 100000, 3000), "delegate", (60000, 0, 1500), (12000, 9000, 1200)),
     Scenario("Cache lost at handoff", (1000000, 950000, 1000), "direct", (500000, 475000, 1000)),
-    Scenario("First-pass completion", (100000, 0, 500), "delegate", (30000, 0, 500), retry="0"),
+    Scenario("First-pass completion", (100000, 0, 500), "direct", (30000, 0, 500), retry="0"),
     Scenario("Retry penalty", (100000, 0, 500), "direct", (30000, 0, 500), retry="0.8"),
     Scenario("Same context", (200000, 0, 1000), "direct"),
 )

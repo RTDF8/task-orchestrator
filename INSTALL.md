@@ -84,7 +84,7 @@ For a shared repository, an alternative is to place the nested skill in `.agents
 
 ## Updates
 
-To upgrade from v1, v2 or v3.x, review the extracted 4.0 release. Run `py -3.13 -I -B install.py --update` on Windows or `python3 -I -B install.py --update` on macOS and Linux. Major versions require manual installation. The [team supervisor](task-orchestrator/references/team.md) needs Codex CLI with ChatGPT sign-in for live jobs. Installation does not start a team. The installer backs up and replaces only recognized unmodified blocks. Use `--no-global-rule` to leave the instructions alone.
+To upgrade from v4.x or earlier, review the extracted 5.0 release. Run `py -3.13 -I -B install.py --update` on Windows or `python3 -I -B install.py --update` on macOS and Linux. Major versions require manual installation. The [team supervisor](task-orchestrator/references/team.md) needs Codex CLI with ChatGPT sign-in for live jobs. Installation does not start a team. The installer backs up and replaces only recognized unmodified blocks. Use `--no-global-rule` to leave the instructions alone.
 
 The installer accepts the same preferences as the controller. Use `--update --mode adaptive --updates auto` for an upgrade with automatic compatible releases. Checks run at most once per UTC day on `plan --brief` or `start`. Auto mode trusts the GitHub publisher. It verifies the asset digest and refuses a new major version, changed dependencies or modified local files. See [forced checks, rollback and the optional SessionStart hook](task-orchestrator/references/adaptive.md#updates-and-an-optional-session-hook).
 

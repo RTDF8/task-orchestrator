@@ -1,10 +1,10 @@
-# Adaptive routing in Task Orchestrator 4.0
+# Adaptive routing in Task Orchestrator 5.0
 
 Version 3 adds [tested strategies and local experience](harness.md), [growing context estimates](forecast.md) and [completed worker measurements](measurement.md).
 
 The coordinator uses Python 3.11+ for a structured decision and the client's own delegation tools. A recommendation by itself cannot launch workers, change the subscription or enforce a hard limit. An installed skill relies on Codex following its instructions.
 
-For independent text deliverables, see the [4.0 team supervisor](team.md). The single-worker planner below remains available.
+For independent text deliverables, see the [team supervisor](team.md). The single-worker planner below remains available.
 
 ## Start with direct work
 
@@ -35,9 +35,9 @@ For each unexpired account window compute the percentage left. Adaptive chooses 
 | Mode | Minimum saving in each of tokens and credits | Lowest effort before task checks | Initial preview, characters |
 | --- | ---: | --- | ---: |
 | Performance | 20% | High | 4,500 |
-| Balanced | 10% | Medium | 2,800 |
-| Economy | 10% | Low | 1,800 |
-| Critical | 10% | Low | 1,000 |
+| Balanced | 20% | Medium | 2,800 |
+| Economy | 20% | Low | 1,800 |
+| Critical | 20% | Low | 1,000 |
 
 Use the preview as a first pass. In Critical mode prefer one deterministic tool and avoid speculative parallel work. Verify necessary details even when the preview budget is low. Code needs Medium or higher. Elevated risk requires High or above and excludes Luna. Keep high-risk decisions in the main chat.
 

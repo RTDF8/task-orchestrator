@@ -10,8 +10,14 @@ BEGIN = "<!-- task-orchestrator:begin -->"
 END = "<!-- task-orchestrator:end -->"
 RULE = """## Task coordination
 
-Work directly by default. For local files, combine any needed task and schema reads in one call. Compute and verify in one pass, returning only essential evidence. On Windows prefer PowerShell or py -3 when available. Load $task-orchestrator on request or for expensive separable work likely to save both tokens and credits. Respect user constraints."""
+Reuse verified results on unchanged inputs. Compute and check locally in one pass. Keep simple tasks direct. Open $task-orchestrator on request or before costly separable work likely to save at least 20% each in tokens and credits. Respect user constraints."""
 RU_RULE = """## Координация задач
+
+Повторно используй проверенные результаты для неизменных данных. Считай и проверяй локально за один проход. Простые задачи выполняй напрямую. Открывай $task-orchestrator по просьбе пользователя или перед дорогой отделимой работой с ожидаемой экономией от 20% и токенов, и кредитов. Учитывай ограничения пользователя."""
+V40_RULE = """## Task coordination
+
+Work directly by default. For local files, combine any needed task and schema reads in one call. Compute and verify in one pass, returning only essential evidence. On Windows prefer PowerShell or py -3 when available. Load $task-orchestrator on request or for expensive separable work likely to save both tokens and credits. Respect user constraints."""
+V40_RU_RULE = """## Координация задач
 
 Работай напрямую. Для локальных файлов при необходимости совмести чтение задания и краткий пример структуры в одном вызове. Считай и проверяй за один проход, возвращай только нужные доказательства. В Windows предпочитай PowerShell или py -3 при наличии. Открывай $task-orchestrator по просьбе пользователя или для дорогой отделимой работы с ожидаемой экономией и токенов, и кредитов. Учитывай ограничения пользователя."""
 V30_RULE = """## Task coordination
@@ -22,6 +28,8 @@ LEGACY_RULE = """## Координация задач
 
 В основном чате перед началом любой многоэтапной задачи открой и примени SKILL.md навыка $task-orchestrator вместе с нужными профильными навыками. Оцени, что выгодно делегировать, стоимость доступных моделей и подходящую глубину рассуждения. Простые запросы выполняй напрямую. Соблюдай явные указания пользователя, включая просьбу работать без агентов."""
 RU_BLOCK = (BEGIN + "\n" + RU_RULE + "\n" + END + "\n").encode("utf-8")
+V40_BLOCK = (BEGIN + "\n" + V40_RULE + "\n" + END + "\n").encode("utf-8")
+V40_RU_BLOCK = (BEGIN + "\n" + V40_RU_RULE + "\n" + END + "\n").encode("utf-8")
 V30_BLOCK = (BEGIN + "\n" + V30_RULE + "\n" + END + "\n").encode("utf-8")
 BLOCK = (BEGIN + "\n" + RULE + "\n" + END + "\n").encode("utf-8")
 LEGACY_BLOCK = (BEGIN + "\n" + LEGACY_RULE + "\n" + END + "\n").encode("utf-8")
@@ -55,7 +63,7 @@ def prepare(home, remove=False):
         if (n1,n2) not in ((0,0),(1,1)):
             raise ValueError(f"Unexpected Task Orchestrator markers in {path}. Nothing was overwritten.")
         if n1:
-            variants = (b.replace(b"\n", ending) for b in (BLOCK, RU_BLOCK, V30_BLOCK, LEGACY_BLOCK)
+            variants = (b.replace(b"\n", ending) for b in (BLOCK, RU_BLOCK, V40_BLOCK, V40_RU_BLOCK, V30_BLOCK, LEGACY_BLOCK)
                         for ending in (b"\n", b"\r\n"))
             block = next((b for b in variants if b in data), None)
             if block is None:
@@ -70,8 +78,8 @@ def prepare(home, remove=False):
                 edits.append((path,before,before_block+data[start+len(block):]))
             else:
                 canonical = block.replace(b"\r\n", b"\n")
-                if canonical in (LEGACY_BLOCK, V30_BLOCK):
-                    target = RU_BLOCK if canonical == LEGACY_BLOCK else BLOCK
+                if canonical in (LEGACY_BLOCK, V30_BLOCK, V40_BLOCK, V40_RU_BLOCK):
+                    target = RU_BLOCK if canonical in (LEGACY_BLOCK, V40_RU_BLOCK) else BLOCK
                     ending = b"\r\n" if b"\r\n" in block else b"\n"
                     edits.append((path, before, data.replace(block, target.replace(b"\n", ending), 1)))
         elif not remove:

@@ -84,7 +84,7 @@ class Session:
             return msg["result"]
 
     def initialize(self):
-        self.rpc("initialize", {"clientInfo":{"name":"task_orchestrator","version":"4.0.0"}})
+        self.rpc("initialize", {"clientInfo":{"name":"task_orchestrator","version":"5.0.0"}})
         self.send({"method":"initialized","params":{}})
         account = self.rpc("account/read", {"refreshToken":False}).get("account") or {}
         if account.get("type") != "chatgpt":
@@ -92,10 +92,10 @@ class Session:
         data = self.rpc("model/list", {"limit":100, "includeHidden":False})
         return list(BRIDGE["_public_models"](data.get("data", [])))
 
-    def open(self, model, effort):
+    def open(self, model, effort, *, instructions=RULE):
         response = self.rpc("thread/start", {
             "cwd":self.directory, "ephemeral":True, "model":model, "sandbox":"read-only",
-            "approvalPolicy":"never", "developerInstructions":RULE,
+            "approvalPolicy":"never", "developerInstructions":instructions,
             "config":{"model_reasoning_effort":effort}})
         policy = response.get("sandbox") or {}
         if (response.get("model") != model or response.get("modelProvider") != "openai"
@@ -104,9 +104,9 @@ class Session:
             raise RuntimeError("Requested model, effort or read-only policy unavailable.")
         return response["thread"]["id"]
 
-    def start(self, tid, model, effort, prompt):
+    def start(self, tid, model, effort, prompt, *, schema=SCHEMA):
         reply = self.rpc("turn/start", {"threadId":tid, "model":model, "effort":effort,
-                    "input":[{"type":"text","text":prompt}], "outputSchema":SCHEMA,
+                    "input":[{"type":"text","text":prompt}], **({"outputSchema":schema} if schema is not None else {}),
                     "approvalPolicy":"never","sandboxPolicy":{"type":"readOnly","networkAccess":False}})
         return reply["turn"]["id"]
 

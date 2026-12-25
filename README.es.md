@@ -43,7 +43,7 @@ Si prefieres instalar la habilidad por tu cuenta, descarga **`task-orchestrator-
 | Windows | Haz doble clic en `Install-Windows.cmd` o ejecuta `py -3.13 -I -B install.py` |
 | macOS / Linux | Ejecuta `python3 -I -B install.py` |
 
-Para actualizar desde 3.x o versiones anteriores, revisa el instalador 4.0 y ejecútalo una vez con `--update`. Se conservan las preferencias y se protegen las instrucciones personalizadas.
+Para actualizar desde 4.x o versiones anteriores, revisa el instalador 5.0 y ejecútalo una vez con `--update`. Se conservan las preferencias y se protegen las instrucciones personalizadas.
 
 De forma predeterminada, el instalador añade la habilidad, instala las bibliotecas de lectura opcionales en un entorno de Python aislado y crea una copia de seguridad de las instrucciones existentes antes de añadir una regla delimitada por marcadores a tu perfil de Codex. Usa `AGENTS.override.md` si contiene instrucciones y, en caso contrario, usa `AGENTS.md`. El cambio afecta a **todos los proyectos de ese perfil**. El chat sigue usando el modelo que elegiste.
 
@@ -64,7 +64,15 @@ Codex trabaja directamente por defecto. Las comprobaciones locales pueden comple
 
 Al delegar, la habilidad tiene en cuenta los modelos y niveles de razonamiento disponibles en tu cliente y perfil de Codex. Busca opciones que cumplan los requisitos de calidad de la tarea y tengan tarifas aplicables. Sopesa el coste de los errores, la entrada en caché, la salida, la transferencia de contexto y los reintentos. La verificación final queda en el chat principal. Puedes pedirle que trabaje sin agentes o que utilice un modelo concreto.
 
-## Novedades en la versión 4.0
+## Novedades en la versión 5.0
+
+**Prueba con 20 solicitudes independientes.** Ambos métodos superaron las 20 pruebas. La herramienta ahorró un 45,97 % de tokens y un 51,25 % de créditos Standard estimados. Al excluir ocho operaciones locales exactas, el ahorro fue del 22,25 % y del 38,85 %. Cuatro registros y exportaciones grandes aportaron la mayor parte del ahorro restante. Dos solicitudes costaron algo más. [Resultados y límites](BENCHMARKS.md)
+
+**Antes de abrir un chat.** La [herramienta local](task-orchestrator/references/fast.md) responde a peticiones precisas sobre CSV, JSON y texto. Por ejemplo, `Sum column "hours".` devuelve el total exacto y el registro de uso. La herramienta funciona sin conexión de forma predeterminada. El uso de la suscripción requiere `--execute`.
+
+**Verificación y escalado.** Con pruebas de aceptación se puede empezar con un modelo más económico. Si falla, el modelo principal dispone de un intento dentro del presupuesto. Se registran ambos intentos. Sin pruebas, las peticiones que necesitan un modelo van al principal.
+
+**En un chat normal.** La regla del perfil favorece reutilizar resultados y verificar localmente. El primer turno ya se ha consumido. La [evaluación por pares](BENCHMARKS.md) mide la herramienta independiente. Los ahorros de los chats habituales necesitan otra medición.
 
 **Coordinación de menor coste.** Una sesión Sol independiente integra los resultados. El modelo principal define los criterios de aceptación y comprueba la entrega.
 
@@ -98,7 +106,7 @@ Las sesiones de Codex de una misma suscripción comparten la cuota. Las estimaci
 
 Antes de delegar, Task Orchestrator compara automáticamente las opciones viables. Puede resolver la tarea en el chat principal o encargarla a un agente que cumpla los requisitos. Entre las opciones que alcanzan el mismo nivel de calidad exigido, elige la de menor coste total estimado. Tiene en cuenta la caché, la transferencia de contexto, la revisión y los reintentos.
 
-El umbral de ahorro es del 10 % tanto en tokens como en créditos, incluidos los gastos de coordinación. En Performance es del 20 %. Con el mismo contexto o datos insuficientes, el trabajo se queda en el chat principal. En el segundo ejemplo, un agente evita procesar de nuevo una conversación larga.
+En todos los modos, delegar requiere un ahorro previsto de al menos el **20 % tanto en tokens como en créditos**, incluidos la preparación, los reintentos y la verificación. Con el mismo contexto o datos insuficientes, el trabajo se queda en el chat principal. En el segundo ejemplo, un agente evita procesar de nuevo una conversación larga.
 
 | Ejemplo | Solo el modelo principal | Con un agente | Elección de la habilidad |
 | --- | ---: | ---: | --- |

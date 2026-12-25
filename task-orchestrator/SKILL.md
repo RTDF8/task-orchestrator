@@ -1,19 +1,15 @@
 ---
 name: task-orchestrator
-description: Route costly separable Codex tasks when both tokens and credits can be saved. Run isolated parallel text jobs with a lower-cost coordinator and live budget checks. Also supports explicit routing, usage audits and strategy comparisons. Skip routine tasks, local one-pass work and single queries.
+description: Route costly separable Codex tasks, check budgets and audit usage. Supports local text and file requests before a Codex turn, bounded model escalation and controlled comparisons. Skip setup for routine tasks or a single local pass.
 ---
 
-# Task Orchestrator · 4.0
+# Task Orchestrator · 5.0
 
-Keep the user's current chat model. Follow their budget, access, quality and model constraints. Workers never delegate or repeat setup. For advice, deterministic work or single-pass analysis, skip preflight and agents. Reuse valid evidence and combine independent reads. Keep decisions and final verification in the main chat.
+Respect access, budgets and explicit model choices. Keep the current chat model. A chat has already paid for its context. Never start a second chat just to route it. Workers do not delegate.
 
-## Choose a path
+1. Reuse verified results only while sources, filters and requirements match. Prefer one local computation with checks. Return evidence and unresolved exceptions. Skip any model pass that duplicates a deterministic check.
+2. For a request to run the [pre-turn gateway](references/fast.md), use it outside an existing model call when possible. Inside chat, use its offline operations only when useful. Only explicit authorization permits a live run. Require caller-supplied acceptance tests for cheaper model substitution. Escalate once on a failed check and count both attempts.
+3. In chat, stay direct unless a split saves **at least 20% each in tokens and credits** against efficient direct work, including setup, waiting, retries, verification and the reply. Keep uncertain or high-risk decisions with the user and primary model. For one separable step [plan once](references/adaptive.md). Use the recommended available model and effort with `fork_turns="none"` and a narrow brief. [Measure](references/measurement.md) each worker once.
+4. For independent required artifacts use the [team runner](references/team.md) only with authorization and verified host counters. Never force a team unless explicitly requested. Stop new work on missing meters or budget exhaustion. Never repeat a whole run automatically.
 
-- Prefer direct work unless a split has a concrete advantage over efficient direct completion. Never inflate the baseline. For high risk, unknown permissions, a request to avoid agents or missing evidence, stay direct.
-- For one substantial independent step use [adaptive routing](references/adaptive.md). Run `orchestrate.py plan --brief` once. Delegate only on a recommendation or explicit direction. Use the chosen model and effort with `fork_turns="none"` and a narrow assignment.
-- For independent text, data or code artifacts and a shared integration step, use the [local team runner](references/team.md) if delegation is authorized and Codex CLI is available. The program dispatches isolated jobs, waits, meters and relays compact handoffs to a separate Sol coordinator. Never send the parent history. Run one command, avoid model-driven polling. Require the projected margin in both tokens and credits after reserves. Only an explicit user request for multiple agents permits `--force-team`. It never overrides budget, quality or permission limits.
-- For a live run use only trusted briefs and expressly scoped inputs. Check the latest compatible release on eligible tasks per settings. Stop discretionary work on overrun, missing counters or failures. Include spent work before considering recovery. Never retry a whole team automatically.
-
-## Finish
-
-Inspect artifacts before using them. [Verify](references/checks.md) against original evidence. Add host usage to the team receipt once. For native assignments [measure](references/measurement.md) each completed worker once. Separate estimates from observed counts and subscription limits. Apply [local experience](references/harness.md) to matched tasks only. No paid experiments by default. [Local tools](references/tools.md) support files and audits. Give one coherent answer with material limitations and a route summary when requested.
+[Verify](references/checks.md) the complete result against original evidence. Apply [experience](references/harness.md) to matched tasks only. Report usage, remaining limits and estimates separately. Check compatible releases per settings for eligible runs. [Local tools](references/tools.md) support files and audits. Give one coherent answer with material limitations.

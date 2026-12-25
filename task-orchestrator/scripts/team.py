@@ -193,7 +193,9 @@ def plan(req, jobs, rates, mode, *, force=False, available=None, home=None):
     allowed = fits(n,c) and (saves(n,c) or force)
     reason = ("budget" if not fits(n,c) else "both_margins" if saves(n,c)
               else "explicit_team" if force else "insufficient_savings")
-    summary = dict(action="team" if allowed else "direct",reason=reason,mode=mode,
+    # User limits may be looser than the break-even boundary. Enforce both at runtime.
+    ceiling = dict(tokens=int(tokens(direct)*keep), credits=str(base*keep)) if not force else None
+    summary = dict(savings_ceiling=ceiling, action="team" if allowed else "direct",reason=reason,mode=mode,
         auto_recommends_team=fits(n,c) and saves(n,c), skipped=skipped, direct_tokens=tokens(direct),
         direct_credits=str(base), host_reserve=tokens(host),host_credits=str(host_price),
         projected_tokens=n,projected_credits=str(c),budget=limit,
@@ -203,9 +205,10 @@ def plan(req, jobs, rates, mode, *, force=False, available=None, home=None):
 
 class Supervisor:
     """One event loop for all workers. Count cumulative usage once per isolated thread."""
-    def __init__(self, server, jobs, summary, rates):
+    def __init__(self, server, jobs, summary, rates, host_probe=None):
         self.server, self.rates, self.jobs = server, rates, jobs
         self.summary = summary
+        self.host_probe = host_probe
         self.running, self.turns, self.outputs, self.handoffs = {},{}, {}, []
         self.rows = {j["output"]:dict(status="queued",usage=ZERO,credits="0",observed=False)
                      for j in jobs}
@@ -223,7 +226,15 @@ class Supervisor:
             n += actual
             c += price
         limit = self.summary["budget"]
-        return n<=limit["tokens"] and c<=amount(limit["credits"])
+        edge = self.summary.get("savings_ceiling")
+        return (n <= limit["tokens"] and c <= amount(limit["credits"]) and
+                (not edge or (n <= edge["tokens"] and c <= D(edge["credits"]))))
+
+    def refresh_host(self):
+        if self.host_probe:
+            n, c = self.host_probe()
+            self.summary["host_reserve"] = max(n, self.summary["host_reserve"])
+            self.summary["host_credits"] = str(max(c, D(self.summary["host_credits"])))
 
     def start(self, job):
         name = job["output"]
@@ -301,17 +312,20 @@ class Supervisor:
 
     def run(self):
         try:
+            self.refresh_host()
             if not self.fits(True):
                 return "budget_stop"
             for j in sorted(self.jobs[:-1], key=lambda j:j["optional"]):
                 self.start(j)
             while self.running:
                 self.event(*self.server.next())
+            self.refresh_host()
             if not self.fits():
                 return "budget_stop"
             self.start(self.jobs[-1])
             while self.running:
                 self.event(*self.server.next())
+            self.refresh_host()
             return "completed" if self.fits() else "completed_over_budget"
         finally:
             for tid,job in list(self.running.items()):
@@ -339,6 +353,7 @@ def cli():
     p.add_argument("--root",type=Path,required=True)
     p.add_argument("--out",type=Path,help="New directory for outputs and aggregate receipt.")
     p.add_argument("--execute",action="store_true",help="Run real Codex turns using the signed-in subscription.")
+    p.add_argument("--host-live", action="store_true", help="Count the active host and reserve only its remaining work.")
     p.add_argument("--force-team",action="store_true",help="Explicit user request for a team despite lower savings.")
     p.add_argument("--bundled",action="store_true",help="Use bundled dated prices instead of refreshing.")
     p.add_argument("--timeout",type=int,default=240)
@@ -354,6 +369,22 @@ def cli():
     prefs = APP["CONFIG"]["load"](home)
     state = APP["strategy"](prefs["mode"],req.get("windows",[]))
     rates, stamp = ROUTE["rate_card"](args.bundled or not args.execute,False)
+    probe = None
+    if args.execute and os.environ.get("CODEX_THREAD_ID") and not args.host_live:
+        p.error("Inside Codex use --host-live and reserve remaining host work.")
+    if args.host_live:
+        host = APP["module"]("host")
+        initial = host["current"](home)
+        source_request = req
+        req = host["remaining"](source_request, initial)
+
+        def probe():
+            sample = host["current"](home)
+            if sample["host_key"] != initial["host_key"]:
+                raise RuntimeError("Host turn changed.")
+            row = usage(host["remaining"](source_request, sample)["host"])
+            return tokens(row), ROUTE["credits"](row, rates[req["leader"]])
+
     opts = dict(force=args.force_team,home=home if prefs["statistics"] else None)
     summary, selected = plan(req,jobs,rates,state["mode"],**opts)
     if not args.execute or not selected:
@@ -380,7 +411,10 @@ def cli():
             available = server.initialize()
             summary, selected = plan(req,jobs,rates,state["mode"],available=available,**opts)
             if selected:
-                run = Supervisor(server,selected,summary,rates)
+                if probe:
+                    summary.update(host_key=initial["host_key"], host_model=initial["model"],
+                                   host_at_start=initial["usage"], remaining_reserve=source_request["host"])
+                run = Supervisor(server,selected,summary,rates,probe)
                 status = run.run()
             else:
                 status = "direct"
@@ -398,6 +432,9 @@ def cli():
                        error=error,scope="App Server team only. Add actual host usage separately.")
         if run:
             receipt.update(run.receipt())
+            if probe:
+                receipt["priced_models"] = {m: list(map(str, rates[m])) for m in
+                                             {initial["model"], *(j["model"] for j in selected)}}
         with (out/"receipt.json").open("x",encoding="utf-8") as f:
             json.dump(receipt,f,indent=2)
     print(json.dumps({k:v for k,v in receipt.items() if k in

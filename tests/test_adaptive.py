@@ -82,6 +82,9 @@ class AdaptiveTests(unittest.TestCase):
         self.assertEqual(self.plan("--work", "500", "0", "50")["action"], "direct")
         warm = ("--work", "2000000", "2000000", "10",
                 "--worker-work", "1550000", "1550000", "10", "--retry", "0")
+        # Fixed setup and handoff reduce the 22.5% nominal margin to just under 20%.
+        self.assertEqual(self.plan(*warm, "--miss", "0")["action"], "direct")
+        warm = tuple("1500000" if x == "1550000" else x for x in warm)
         self.assertEqual(self.plan(*warm, "--miss", "0")["action"], "delegate")
         self.assertEqual(self.plan(*warm)["action"], "direct")
 
@@ -95,7 +98,7 @@ class AdaptiveTests(unittest.TestCase):
         self.assertEqual(full["reason"], "insufficient_token_savings")
         self.assertEqual(self.plan("--setup", "200000", "200000", "0")["action"], "direct")
         for used in (10, 80, 95):
-            self.assertGreaterEqual(self.plan(used=used)["minimum_saving_percent"], 10)
+            self.assertGreaterEqual(self.plan(used=used)["minimum_saving_percent"], 20)
 
     def test_setup_retry_fixed_and_compact_decision(self):
         plan = self.plan("--fixed", "10000", "9000", "0", "--retry", "0.5")

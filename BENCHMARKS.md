@@ -1,5 +1,49 @@
 # Task Orchestrator benchmarks
 
+## Version 5.0 results
+
+Measured on 2026-12-25 with Codex CLI 0.180.0-alpha.5.1. **Both arms passed all 20 tasks.** Nineteen answers were identical as text. The remaining JSON arrays were equivalent after parsing. These are synthetic standalone requests and do not establish savings in existing chats.
+
+| Final build | Pairs | Tokens A / B | Saved | Standard credits A / B | Saved |
+|---|---:|---:|---:|---:|---:|
+| All tasks | 20 | 271,815 / 146,869 | 45.97% | 27.17740 / 13.24868 | 51.25% |
+| Independent tasks | 12 | 188,888 / 146,869 | 22.25% | 21.66528 / 13.24868 | 38.85% |
+| Exact file operations | 8 | 82,927 / 0 | 100% | 5.51212 / 0 | 100% |
+| Independent tasks, seed 1 | 6 | 94,471 / 73,481 | 22.22% | 10.83484 / 6.64724 | 38.65% |
+| Independent tasks, seed 2 | 6 | 94,417 / 73,388 | 22.27% | 10.83044 / 6.60144 | 39.05% |
+
+Both ten-task seeds cleared the two 20% aggregate thresholds separately. The gateway reduced both costs in 14 pairs, tied in four and spent more in two. The worst regression was 15 extra tokens and 0.015 more estimated credits. The benefit in the independent subset was concentrated in four tasks with repetitive logs and JSON exports. A script already running a local calculation would receive no further model savings from that calculation.
+
+| Measured quantity | Direct A | Gateway B |
+|---|---:|---:|
+| Primary model calls | 20 | 12 |
+| Input tokens including cache | 270,533 | 145,867 |
+| Of which cached | 148,480 | 89,088 |
+| Output tokens | 1,282 | 1,002 |
+| Seconds, batch allocation | 122.29 | 76.33 |
+
+The common server took 32.64 seconds to start. Individual command launches can differ substantially from batch timing. Treating every input token as uncached would give 45.52% lower estimated credits. The observed comparison uses actual cache counters. It includes all 32 live calls. Each local answer is rechecked offline. No smaller model or forced team contributed to these figures. Development work and earlier experiments are separate from steady-state per-task usage.
+
+**Iteration history.** A first frozen build also passed 20/20 per arm and saved 35.36% of tokens and 29.97% of credits overall. Its independent subset saved only 7.21% and 12.34%. We then studied structural repetition and introduced reversible dictionaries for logs and typed tables. We kept the same generator, checks and transport, froze the new build and tested two new seeds. Before that run we added separate 20% checks on the independent subset in each seed. The new data used familiar task templates. This is a replication on fresh inputs, with limited evidence for other kinds of work.
+
+The final seeds were `743747358541768` and `3275309072101722`. Code and fixture digest `9829fda80963c00223937b814367e90fb6427f88caa6564bc95960a467b47320`. New runs draw new seeds. The checker verifies each run against its own frozen material. Both the response token mix and pricing can change over time.
+
+## Paired gateway evaluation
+
+This evaluates standalone UTF-8 requests submitted **before** a chat starts. Both arms use the same local CLI, account, read-only transport, explicit file inputs, prompt, output format and primary model. Codex may include standard profile instructions in both arms. A bypasses routing and submits the entire request to GPT-6.3 Astra High. B runs the ordinary [gateway](task-orchestrator/references/fast.md) on the same input. It can compute locally, compact structured records after a round-trip check, or send a request to the same primary model. No acceptance contracts, agent requirements, answer reuse, model retries on grading errors, judge hints or test-specific flags are supplied. Neither arm can use shell tools or navigate a repository. This comparison does not measure a normal desktop chat, a developer using local tools directly, or every possible task.
+
+Run from the repository root or extracted ZIP. Use a new private directory outside the source tree. The first command is offline. The **second command spends subscription usage** on the entire batch. The last command checks the sealed inputs, regrades and reprices stored results offline. A partial batch cannot pass or resume. Never publish raw trial directories.
+
+```sh
+python3 -I -B tools/arena.py --prepare ../private-trial
+python3 -I -B tools/arena.py --execute ../private-trial
+python3 -I -B tools/arena.py --score ../private-trial
+```
+
+Two random seeds generate ten tasks each. Six templates come from a separately authored [generator](tools/blind/build.py) and [grader](tools/blind/judge.py). Four [file operations](tools/workloads.py) have independent exact checks. The protocol mirrors randomized AB and BA order by template. Each model call starts a new ephemeral thread. Connection setup and shutdown are amortized over actual calls. Raw provider cache hits count once as input and receive the cached rate. Reported credits are Standard estimates, not a balance deduction. Offline scoring consumes no model tokens.
+
+The gate requires every B answer to pass and both totals to fall by at least 20% overall, in each seed, on unique inputs, and again on corresponding subsets where both answers passed. The separate `independent_passed` flag requires both independent subsets to meet the thresholds with full candidate quality. For this release both flags must be true. Missing receipts or unknown charges prevent a result. The launch threshold uses aggregate totals in each required group. It is not a guarantee of savings on an individual request.
+
 ## Reproduce the offline scenarios
 
 Run from the repository root with Python 3.11 or newer. On Windows, replace `python3` with `py -3`.
@@ -17,7 +61,7 @@ The [scenario runner](tools/benchmark.py) calls `orchestrate.py plan` in a tempo
 | Warm cache | 20.5000 | 11.3087 | 11.3087 | 1,001,000 / 630,723 | Delegate |
 | Large QA report | 25.8900 | 13.9894 | 13.9894 | 216,200 / 138,498 | Delegate |
 | Cache lost at handoff | 20.5000 | 37.2556 | 20.5000 | 1,001,000 / 630,723 | Direct |
-| First-pass completion | 20.5000 | 9.7025 | 9.7025 | 100,500 / 82,350 | Delegate |
+| First-pass completion | 20.5000 | 9.7025 | 20.5000 | 100,500 / 82,350 | Direct |
 | Retry penalty | 20.5000 | 11.7525 | 20.5000 | 100,500 / 121,270 | Direct |
 | Same context | 41.0000 | 20.0056 | 41.0000 | 201,000 / 285,723 | Direct |
 

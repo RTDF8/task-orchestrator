@@ -2,7 +2,25 @@
 
 [Overview](README.md) · [Русский](README.ru.md) · [All flags](task-orchestrator/references/tools.md)
 
-## Try the 4.0 team runner
+## Answer a file question locally
+
+Create `work.csv` containing the following table.
+
+```csv
+ticket,hours
+DEV-23,1.25
+DEV-24,0.75
+```
+
+Run from the root of the extracted release. No network or Codex login is needed.
+
+```sh
+python3 -I -B task-orchestrator/scripts/fast.py 'Sum column "hours".' --file work.csv
+```
+
+The result contains `"answer":"2.00"` and a receipt with no model calls. Change the question to require a filter and the program returns `needs_model`. A miss does not silently consume credits. See [verified reuse, acceptance tests and escalation](task-orchestrator/references/fast.md) before enabling live turns.
+
+## Try the team runner
 
 Use the [manifest and dry-run guide](task-orchestrator/references/team.md) to compare a team with a direct estimate. Live execution requires an explicit execution flag and consumes subscription usage.
 
