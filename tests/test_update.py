@@ -39,7 +39,8 @@ class UpdateTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name)
+        # Match install.py even if TEMP uses a short alias or a linked parent.
+        self.root = Path(temp.name).resolve()
         self.home = self.root / "profile path"
         self.runtime = UPDATE["runtime"](self.home)
         self.target = UPDATE["target_path"](self.home)
