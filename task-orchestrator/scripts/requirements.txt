@@ -1,0 +1,2 @@
+markitdown[docx,pdf,pptx,xlsx,xls]==0.1.10
+zstandard==0.26.0

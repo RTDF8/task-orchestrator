@@ -1,0 +1,78 @@
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a>
+</p>
+
+<p align="center"><img src="assets/flow.svg" width="100%" alt="Task Orchestrator · Codex Skill"></p>
+
+<h1 align="center">Codex 的 Task Orchestrator 技能</h1>
+
+<p align="center">
+  <a href="https://github.com/RTDF8/task-orchestrator/actions/workflows/tests.yml"><img src="https://github.com/RTDF8/task-orchestrator/actions/workflows/tests.yml/badge.svg?branch=main" alt="Offline tests"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.11%2B-326891" alt="Python 3.11+"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-0BSD-177665" alt="0BSD"></a>
+</p>
+
+<p align="center"><strong>由主对话做决定，把值得委派的工作交给代理。</strong></p>
+
+<p align="center">
+  <a href="https://github.com/RTDF8/task-orchestrator/archive/refs/heads/main.zip"><strong>下载 ZIP</strong></a> ·
+  <a href="INSTALL.md">安装指南</a> ·
+  <a href="EXAMPLES.md">运行示例</a> ·
+  <a href="task-orchestrator/SKILL.md">阅读技能说明</a>
+</p>
+
+请 Codex 审阅三份方案，并起草一份建议。主模型制定评估标准，本地工具可以找出相关段落。如果委派值得，成本较低的代理可以提取便于对比的条款。主模型核实证据并撰写答复。
+
+如果只需要改一行，Codex 会直接修改。
+
+## 快速开始
+
+[下载并解压 ZIP](https://github.com/RTDF8/task-orchestrator/archive/refs/heads/main.zip)。需要 Python 3.11 或更高版本，并包含 venv 和 pip。推荐使用 Python 3.13。运行前请先查看[安装程序](install.py)和[配置规则](task-orchestrator/scripts/activate.py)。
+
+| 系统 | 在解压后的文件夹中操作 |
+| --- | --- |
+| Windows | 双击 `Install-Windows.cmd`，或运行 `py -3.13 -I -B install.py` |
+| macOS / Linux | 运行 `python3 -I -B install.py` |
+
+默认情况下，安装程序会添加技能，在独立的 Python 环境中安装可选的文件读取库，并备份现有指令，再向 Codex 配置中添加一条带标记的规则。如果 `AGENTS.override.md` 非空，就使用该文件，否则使用 `AGENTS.md`。此规则会影响**该配置下的所有项目**。对话继续使用你选定的模型。
+
+打开一个新的 Codex 对话，直接试试下面的请求，无需提及技能名称。
+
+> 检查这个仓库的安装说明。将说明与安装程序进行对照，列出所有不一致之处，再起草一段修正后的说明。请保持文件原样。
+
+在活动记录中查找 `task-orchestrator/SKILL.md`。这条规则会让 Codex 在处理多步骤任务时加载技能。是否启动代理取决于任务。也可以在提示词开头加上 `$task-orchestrator` 来显式调用。若 Codex 尚未识别该技能，请重启后再试。
+
+## 如何决定委派哪些工作
+
+| 请求 | 由主对话处理 | 可交给其他代理或工具 |
+| --- | --- | --- |
+| 修正一个错别字 | 完成整项修改 | 无 |
+| 排查间歇性故障 | 提出假设、修复问题并验证是否出现回归 | 搜索本地日志，找出能够复现问题的条件 |
+| 比较供应商 | 确定标准、权衡取舍并做决定 | 提取日期、价格和排除条款，并注明出处 |
+| 核对导出数据 | 确定分组规则并核查异常 | 用本地脚本逐行汇总 |
+
+技能会检查可用的模型和推理级别，并综合考虑任务难度、出错成本、缓存输入、输出、上下文传递和重试。最终核验仍由主对话完成。你可以指定模型，也可以要求跳过代理。可用选项因客户端和配置而异。
+
+## 什么时候委派更省？
+
+下面两个可复现的案例使用相同的一对模型，委派的额外开销也相同。数值越低越好。
+
+| 示例 | 仅使用主模型 | 使用代理 | 估算较低的方案 |
+| --- | ---: | ---: | --- |
+| 小幅修改 | **0.2600** | 0.9972 | 主模型 |
+| 大量信息提取 | 11.3900 | **5.8169** | 代理 |
+
+表中单位为 **Codex Standard 积分**，数值按 2026-12-25 的[随附费率](task-orchestrator/scripts/standard.json)模拟得出。实际的令牌用量、结果质量、账号限额和费用可能不同。计算器会模拟缓存未命中的情况，实际能否命中取决于缓存。[复现两项估算](EXAMPLES.md)，或查阅[当前费率](https://learn.chatgpt.com/docs/pricing)。
+
+## 安装和使用选项
+
+- **跳过配置修改。** 使用 `--no-global-rule`。如需移除安装程序添加的规则，请使用 `--remove-rule` 运行安装程序。技能会继续保留。
+- **离线安装。** 使用 `--core-only` 可跳过可选库。默认仍会添加配置规则，可另行选择跳过。
+- **使用内置技能安装器。** 只需复制[技能文件夹](task-orchestrator)。如果要单独添加配置规则，请按[启用步骤](INSTALL.md#skill-only)操作。
+- **减少数据传输。** 文档搜索和表格汇总都在本地运行。查询费率时不会发送任务内容。Codex 仍会根据你的账号设置处理提示词和你共享的摘录。聊天审计仅在你提出请求时运行。
+
+[安装与卸载](INSTALL.md) · [本地工具](task-orchestrator/references/tools.md) · [核验清单](task-orchestrator/references/checks.md) · [离线测试](tests)
+
+## 许可证
+
+[BSD Zero Clause (0BSD)](LICENSE) · 你可以出于任何目的使用、修改和分发本项目，包括商业用途，无需署名。第三方依赖项仍适用各自的许可证。

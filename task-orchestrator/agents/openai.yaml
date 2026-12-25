@@ -1,0 +1,6 @@
+interface:
+  display_name: "Task Orchestrator"
+  short_description: "Delegate work, choose models, and verify results"
+  default_prompt: "Use $task-orchestrator to choose an approach, complete the task, and verify the result."
+policy:
+  allow_implicit_invocation: true

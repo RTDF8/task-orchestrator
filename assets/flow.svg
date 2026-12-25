@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="336" viewBox="0 0 1280 336" role="img" aria-labelledby="name detail">
+  <title id="name">Task Orchestrator</title>
+  <desc id="detail">One primary path branches to a tool and an independent worker. The paths rejoin for a final check.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".24">
+      <stop stop-color="#0c1527"/><stop offset=".76" stop-color="#142441"/><stop offset="1" stop-color="#13213c"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#87a6cd" opacity=".27"/>
+    </pattern>
+    <linearGradient id="dots"><stop offset=".39" stop-color="black"/><stop offset=".68" stop-color="white"/></linearGradient>
+    <mask id="fade"><rect width="1280" height="336" fill="url(#dots)"/></mask>
+    <linearGradient id="path" x2="1" y2="0">
+      <stop stop-color="#83a6fe"/><stop offset="1" stop-color="#6ff2d1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="336" rx="22" fill="url(#bg)"/>
+  <rect width="1280" height="336" rx="22" mask="url(#fade)" fill="url(#grid)"/>
+  <g transform="translate(67,51)" fill="none" stroke="#72efd1" stroke-width="4" stroke-linecap="round">
+    <path d="M1 3h26M1 13h16M1 23h7"/>
+    <path d="M23 18l5 5 10-13"/>
+  </g>
+  <text x="122" y="72" font-size="21" font-family="Consolas,monospace" font-weight="bold" letter-spacing="3.3" fill="#83efd8">CODEX SKILL</text>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="100" letter-spacing="-4">
+    <text x="60" y="176" fill="#f3f8ff">Task</text>
+    <text x="60" y="273" textLength="580" lengthAdjust="spacingAndGlyphs" fill="#f3f8ff">Orchestrator<tspan fill="#74efd2">.</tspan></text>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="M691 168H1260" stroke="#7ea7d5" stroke-dasharray="2 10" stroke-width="3" opacity=".6"/>
+    <path d="M780 168C866 168 824 64 918 64H1004C1094 64 1050 168 1150 168" stroke="#8da7ff" stroke-width="5"/>
+    <path d="M780 168C866 168 824 272 918 272H1004C1094 272 1050 168 1150 168" stroke="#fbbd82" stroke-width="5"/>
+    <path d="M780 168H1150" stroke="url(#path)" stroke-width="6"/>
+    <path d="M881 159l10 9-10 9M1037 159l10 9-10 9" stroke="#a8e9ef" stroke-width="4"/>
+    <circle cx="780" cy="168" r="42" stroke="#91acfa" stroke-width="2" opacity=".35"/>
+    <circle cx="780" cy="168" r="28" fill="#182e55" stroke="#9ebaff" stroke-width="4"/>
+    <circle cx="780" cy="168" r="10" fill="#c6d9ff"/>
+    <rect x="923" y="29" width="74" height="70" rx="19" fill="#1d315d" stroke="#9cb1ff" stroke-width="3"/>
+    <path d="M952 53l-11 11 11 11M968 53l11 11-11 11" stroke="#e0e6ff" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="923" y="237" width="74" height="70" rx="19" fill="#392f35" stroke="#ffbf86" stroke-width="3"/>
+    <path d="M945 261h30M945 272h30M945 283h16" stroke="#ffdbb9" stroke-width="5"/>
+    <g transform="translate(960 168) rotate(45)">
+      <rect x="-23" y="-23" width="46" height="46" rx="8" fill="#113b4d" stroke="#82e2e8" stroke-width="3"/>
+      <rect x="-8" y="-8" width="16" height="16" rx="3" fill="#a2ecec"/>
+    </g>
+    <circle cx="1150" cy="168" r="57" stroke="#75f2d0" stroke-width="2" opacity=".35"/>
+    <circle cx="1150" cy="168" r="42" fill="#77ebd1"/>
+    <path d="M1130 169l14 14 27-31" stroke="#103040" stroke-width="8" stroke-linejoin="round"/>
+  </g>
+</svg>

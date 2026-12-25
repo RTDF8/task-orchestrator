@@ -1,0 +1,66 @@
+# When should the main chat keep the work?
+
+[Overview](README.md) · [Русский](README.ru.md) · [All flags](task-orchestrator/references/tools.md)
+
+These two scenarios run offline from a fresh checkout. They use the [2026-12-25 rate snapshot](task-orchestrator/scripts/standard.json) and synthetic token counts. No Codex session, private files or model calls are needed. Use Python 3.11+ and replace `python3` with `py -3.13` on Windows.
+
+## 1. Keep a small edit in the main chat
+
+~~~sh
+python3 -I -B task-orchestrator/scripts/route.py --offline --leader gpt-6.3-astra --eligible gpt-6.2-sol --work 800 0 100 --leader-extra 2500 0 250 --worker-extra 1500 0 300 --miss 0.1 --retry 0.15
+~~~
+
+| Cost in Standard credits | Main chat only | With a worker |
+| --- | ---: | ---: |
+| Estimate | **0.2600** | 0.9972 |
+
+The main chat's handoff and review alone cost 0.7500 credits. Completing this small edit directly is cheaper even before the worker starts.
+
+## 2. Delegate a large extraction
+
+~~~sh
+python3 -I -B task-orchestrator/scripts/route.py --offline --leader gpt-6.3-astra --eligible gpt-6.2-sol --work 80000 50000 3000 --fixed 12000 9000 1200 --leader-extra 2500 0 250 --worker-extra 1500 0 300 --miss 0.1 --retry 0.15
+~~~
+
+| Cost in Standard credits | Main chat only | With a worker |
+| --- | ---: | ---: |
+| Main chat work common to both paths | 1.8900 | 1.8900 |
+| Extra handoff and review | 0 | 0.7500 |
+| Extraction including worker overhead when applicable | 9.5000 | 3.1769 |
+| **Total** | **11.3900** | **5.8169** |
+
+The second path only makes sense if the worker can meet the same acceptance criteria. For a comparison of supplier offers, ask for dates, prices, exclusions and a source reference for every row. The main chat checks the original documents before recommending a supplier.
+
+### Check the arithmetic
+
+Each triple means **total input, cached part of that input, output including reasoning**. These are the example rates per million tokens.
+
+| Model | Uncached input | Cached input | Output |
+| --- | ---: | ---: | ---: |
+| GPT-6.3 Astra | 200 | 10 | 1000 |
+| GPT-6.2 Sol | 50 | 2.5 | 250 |
+
+- The worker loses 10% of the 50,000 cached tokens. That leaves 45,000 cached and 35,000 uncached. Add 1,500 uncached tokens for instructions and 300 output tokens for the handoff.
+- One worker pass costs `(36500 × 50 + 45000 × 2.5 + 3300 × 250) / 1000000 = 2.7625`.
+- With a 15% chance of one extra pass, the expected worker cost is `2.7625 × 1.15 = 3.176875`.
+- Add the main chat's work and review to get `1.89 + 0.75 + 3.176875 = 5.816875`.
+
+Real workloads can require different output lengths and reasoning effort. Use `--worker-work` to model that difference. Try `--miss 1` to see the effect of losing the entire cache on the delegated work. Omit `--offline` for the latest public rate table cached on the current UTC date. The calculator estimates [Standard credits](https://learn.chatgpt.com/docs/pricing). API charges and weekly plan usage have separate rules.
+
+### Why model age can mislead
+
+For one million uncached input tokens, the same snapshot lists 125 Standard credits for GPT-5.6 Sol and 50 for GPT-6.2 Sol. Set the model list to the candidates available in your profile. The actual choice also depends on the work each can complete reliably.
+
+~~~sh
+python3 -I -B task-orchestrator/scripts/compare.py --offline --input 1000000 --cached 0 --output 0 --models gpt-5.6-sol gpt-6.2-sol
+~~~
+
+## 3. Test the skill on this repository
+
+In a new Codex chat, open the repository and ask the following.
+
+> Compare the two cost examples with the implementation. Recalculate the larger example independently, explain when the conclusion would change, and leave the files untouched.
+
+A complete answer should identify the role of cached input, verify the numerical result and state the equal-quality assumption. To test a constraint, ask the same question with “Work without subagents.”
+
+To run the offline suite yourself, use `python3 -I -B -m unittest discover -s tests -v`. Tests use temporary profiles and synthetic data.
