@@ -17,7 +17,7 @@ Before starting multistep work, apply this skill alongside any relevant speciali
 
 ## Choose models and estimate cost
 
-Before delegating, check which models, tools, and reasoning effort levels are available in the active profile. Factor in the cost of uncached input, cached input, output, coordination, and retries. Compare using rates verified today or use `scripts/route.py` from the [local tool guide](references/tools.md). Base price comparisons on actual rates. Account for subscription limits, credit charges, and API pricing separately.
+Before delegating, check which models, tools, and reasoning effort levels are available in the active profile. Factor in the cost of uncached input, cached input, output, coordination, and retries. Compare using rates verified today or use `scripts/route.py` from the [local tool guide](references/tools.md). Compare direct execution with each qualified worker. When quality, timing and user constraints are met, choose the lowest estimated total cost. Keep the work in the main chat on a tie. Account for subscription limits, credit charges, and API pricing separately.
 
 When available, consider Luna at Low or Medium for straightforward extraction, formatting, and classification. Consider Terra at Medium for visual and interface work, and Sol at Medium for work with text, code, and tools. For difficult decisions and final conclusions, account for the consequences of an error. Increase reasoning effort on the specific step that needs it. Honor the user's explicit choices.
 

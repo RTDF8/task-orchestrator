@@ -21,7 +21,9 @@
   <a href="task-orchestrator/SKILL.md">Read the skill</a>
 </p>
 
-Ask Codex to review three proposals and draft a recommendation. Your main model sets the criteria. A local tool can find the relevant passages. A lower-cost agent can extract comparable terms if the handoff is worthwhile. The main model checks the evidence and writes the answer.
+> Can we roll out the new sign-up flow to everyone? Check the acceptance criteria against the pull requests, test results and bug reports. List anything that blocks release.
+
+Your main model defines what would block the rollout. When the handoff pays off, a lower-cost agent maps each criterion to the relevant pull requests, tests and open bugs. The main model checks the sources, distinguishes a missing test from a failed one and recommends shipping or holding the release.
 
 For a one-line edit, Codex just makes the edit.
 
@@ -48,19 +50,21 @@ Look for `task-orchestrator/SKILL.md` in the activity trace. The rule asks Codex
 | --- | --- | --- |
 | Fix a typo | The whole edit | Nothing |
 | Debug an intermittent failure | Hypothesis, fix and regression check | Search local logs and isolate a reproduction |
-| Compare suppliers | Criteria, trade-offs and decision | Extract dates, prices and exclusions with references |
+| Decide whether to roll out sign-up changes | Assess risk and recommend whether to ship | Match acceptance criteria to pull requests, tests and open bugs |
 | Reconcile exports | Decide grouping rules and verify exceptions | A local script totals every row |
 
 The skill checks available models and reasoning levels. It weighs task difficulty, the cost of mistakes, cached input, output, context transfer and retries. The main chat keeps the final check. You can ask it to skip agents or use a specific model. Available controls vary by client and profile.
 
-## When does delegation cost less?
+## How the skill picks the lower-cost option
 
-Two reproducible scenarios use the same pair of models and the same handoff overhead. Lower is better.
+**Task Orchestrator compares suitable options before launching a worker.** Among options that meet your quality requirements and constraints, it favors the lowest estimated total cost. The estimate accounts for cache reuse, handoff, review and possible retries.
 
-| Example | Main model only | With a worker | Lower estimate |
+The skill is active in both columns. It estimates two ways to do each task and chooses one. Both examples use the same pair of models and the same handoff assumptions.
+
+| Task | Main model only | With a worker | Skill’s choice |
 | --- | ---: | ---: | --- |
-| Small edit | **0.2600** | 0.9972 | Main model |
-| Large extraction | 11.3900 | **5.8169** | Worker |
+| Change a button label | **0.2600** | 0.9972 | Edit directly |
+| Collect results from many test reports | 11.3900 | **5.8169** | Delegate extraction |
 
 These are **simulated Codex Standard credits** using the [bundled rates](task-orchestrator/scripts/standard.json) from 2026-12-25. Actual token use, quality, account limits and charges can differ. The calculator models cache misses and cannot force a cache hit. [Reproduce both estimates](EXAMPLES.md) or check the [current rates](https://learn.chatgpt.com/docs/pricing).
 

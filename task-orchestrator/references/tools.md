@@ -41,7 +41,7 @@ Both calculators query only the public OpenAI rate table and send no task conten
 ## Read documents, large text files, and logs
 
 ~~~powershell
-& $python -I -B "$skillRoot/scripts/context.py" "agreement.docx" --find "delivery deadline" --limit 4 --chars 2400
+& $python -I -B "$skillRoot/scripts/context.py" "requirements.docx" --find "sign-up criteria" --limit 4 --chars 2400
 & $python -I -B "$skillRoot/scripts/context.py" "export.log" --find "timeout" --limit 5
 ~~~
 
@@ -52,9 +52,9 @@ MarkItDown extracts text locally from PDF, DOCX, PPTX, XLS, and XLSX. The script
 ~~~powershell
 & $python -I -B "$skillRoot/scripts/aggregate.py" "report.csv" --by month currency --sum budget actual
 & $python -I -B "$skillRoot/scripts/aggregate.py" "report.xlsx" --sheet "Actuals" --by "Month" --sum "Amount"
-& $python -I -B "$skillRoot/scripts/aggregate.py" "channels.csv" --by month currency --sum spent spins --once budget_monthly
+& $python -I -B "$skillRoot/scripts/aggregate.py" "test-runs.csv" --by build --sum passed failed --once planned_tests
 ~~~
 
-Use `--once` with `--by` to count a numeric field once per group. The script stops if the values within a group differ. Confirm the level of detail of the measure before using `--once`. For a monthly budget shared across channels, group by month and currency only. Keep currencies and units separate when reporting totals.
+Use `--once` with `--by` to count a numeric field once per group. The script stops if the values within a group differ. Confirm the level of detail of the measure before using `--once`. For disjoint test suites in a single run per build, sum passed and failed tests across suites. If every suite repeats the planned count for that build, count it only once. Keep currencies and units separate when reporting totals.
 
 The script accepts CSV, TSV, and XLSX. For CSV files that use locale-specific delimiters, decimal marks, or character encodings, set the matching options. For example, use `--delimiter ";" --decimal "," --encoding cp1251` for a Windows-1251 file with semicolon separators and decimal commas. The default encoding is UTF-8. Put headers on the first row. Use `--sheet` to select a worksheet when the workbook has more than one. The script includes hidden and filtered-out rows, sums decimal values, and reconciles group sums with the overall total. By default, it displays the first 20 groups. Use `--limit` to display a different number, up to 100. Check `partial_groups` to see whether more groups exist. Confirm the data's level of detail and check that each measure can be summed across the selected rows. A formula, error, or missing value in a selected numeric field stops the calculation. Use dedicated spreadsheet tools for complex workbooks.

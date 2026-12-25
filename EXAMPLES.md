@@ -1,10 +1,12 @@
-# When should the main chat keep the work?
+# How Task Orchestrator chooses where to run a task
 
 [Overview](README.md) · [Русский](README.ru.md) · [All flags](task-orchestrator/references/tools.md)
 
+The skill compares the cost of doing a task in the main chat with the cost of handing it to a qualified worker. Both paths use the skill. At equal quality and within your constraints, the lower estimate wins. Only the chosen path runs. The calculator below models the decision without executing either task.
+
 These two scenarios run offline from a fresh checkout. They use the [2026-12-25 rate snapshot](task-orchestrator/scripts/standard.json) and synthetic token counts. No Codex session, private files or model calls are needed. Use Python 3.11+ and replace `python3` with `py -3.13` on Windows.
 
-## 1. Keep a small edit in the main chat
+## 1. Change a button label in the main chat
 
 ~~~sh
 python3 -I -B task-orchestrator/scripts/route.py --offline --leader gpt-6.3-astra --eligible gpt-6.2-sol --work 800 0 100 --leader-extra 2500 0 250 --worker-extra 1500 0 300 --miss 0.1 --retry 0.15
@@ -16,7 +18,7 @@ python3 -I -B task-orchestrator/scripts/route.py --offline --leader gpt-6.3-astr
 
 The main chat's handoff and review alone cost 0.7500 credits. Completing this small edit directly is cheaper even before the worker starts.
 
-## 2. Delegate a large extraction
+## 2. Delegate the review of test reports
 
 ~~~sh
 python3 -I -B task-orchestrator/scripts/route.py --offline --leader gpt-6.3-astra --eligible gpt-6.2-sol --work 80000 50000 3000 --fixed 12000 9000 1200 --leader-extra 2500 0 250 --worker-extra 1500 0 300 --miss 0.1 --retry 0.15
@@ -29,7 +31,14 @@ python3 -I -B task-orchestrator/scripts/route.py --offline --leader gpt-6.3-astr
 | Extraction including worker overhead when applicable | 9.5000 | 3.1769 |
 | **Total** | **11.3900** | **5.8169** |
 
-The second path only makes sense if the worker can meet the same acceptance criteria. For a comparison of supplier offers, ask for dates, prices, exclusions and a source reference for every row. The main chat checks the original documents before recommending a supplier.
+**The skill delegates evidence collection and keeps the release decision in the main chat.** For the new sign-up flow, ask the worker for one row per acceptance criterion. These fictional rows illustrate the difference between a failure and missing evidence.
+
+| Acceptance criterion | Evidence | What the main chat checks |
+| --- | --- | --- |
+| An expired link offers a retry | The latest test failed on the release build | Reproduce the failure and check whether it blocks launch |
+| Resending a link invalidates the first one | No matching test in the reports | Check for coverage elsewhere and request a targeted test if needed |
+
+The main chat verifies the evidence against the release build before recommending a rollout. The estimate assumes the worker can meet the required quality.
 
 ### Check the arithmetic
 

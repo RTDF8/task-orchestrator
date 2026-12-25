@@ -21,7 +21,9 @@
   <a href="task-orchestrator/SKILL.md">Leer la descripción de la habilidad</a>
 </p>
 
-Pídele a Codex que revise tres propuestas y redacte una recomendación. El modelo principal fija los criterios. Una herramienta local puede localizar los pasajes pertinentes. Si merece la pena delegar, un agente de menor coste puede extraer las condiciones para compararlas. El modelo principal verifica las fuentes y redacta la respuesta.
+> ¿Podemos habilitar el nuevo flujo de registro para todos los usuarios? Contrasta los criterios de aceptación con las pull requests, los resultados de las pruebas y los informes de errores. Enumera todo lo que impida el lanzamiento.
+
+El modelo principal define qué problemas bloquearían el lanzamiento. Si compensa delegar, un agente de menor coste vincula cada criterio con las pruebas y los informes que lo respaldan y señala qué evidencias faltan. El chat principal consulta las fuentes, distingue la falta de cobertura de una prueba fallida y recomienda lanzar el nuevo flujo o posponer el lanzamiento.
 
 Si solo hay que editar una línea, Codex hace el cambio directamente.
 
@@ -48,19 +50,21 @@ Busca `task-orchestrator/SKILL.md` en el registro de actividad. La regla indica 
 | --- | --- | --- |
 | Corregir una errata | Toda la corrección | Nada |
 | Investigar un fallo intermitente | Formular la hipótesis, corregir el fallo y comprobar si hay regresiones | Buscar en los registros locales y aislar un caso que reproduzca el fallo |
-| Comparar proveedores | Fijar los criterios, sopesar las ventajas e inconvenientes y tomar la decisión | Extraer fechas, precios y exclusiones con referencias |
+| Decidir si se lanza el nuevo flujo de registro | Determinar qué bloquea el lanzamiento y recomendar si conviene seguir adelante o aplazarlo | Vincular los criterios de aceptación con las pull requests, las pruebas y los errores abiertos |
 | Conciliar datos exportados | Definir las reglas de agrupación y verificar las excepciones | Un script local calcula los totales con todas las filas |
 
 La habilidad comprueba qué modelos y niveles de razonamiento están disponibles. Sopesa la dificultad de la tarea, el coste de los errores, la entrada en caché, la salida, la transferencia de contexto y los reintentos. La verificación final queda en el chat principal. Puedes pedirle que trabaje sin agentes o que utilice un modelo concreto. Las opciones disponibles dependen del cliente y del perfil.
 
-## ¿Cuándo cuesta menos delegar?
+## Cómo elige la habilidad la opción de menor coste
 
-Los dos escenarios reproducibles usan el mismo par de modelos y el mismo coste de delegación. Cuanto menor sea el valor, mejor.
+Antes de delegar, Task Orchestrator compara automáticamente las opciones viables. Puede resolver la tarea en el chat principal o encargarla a un agente que cumpla los requisitos. Entre las opciones que alcanzan el mismo nivel de calidad exigido, elige la de menor coste total estimado. Tiene en cuenta la caché, la transferencia de contexto, la revisión y los reintentos.
 
-| Ejemplo | Solo el modelo principal | Con un agente | Menor estimación |
+Las dos columnas de costes muestran alternativas para cada ejemplo con la habilidad activada. Los ejemplos se pueden reproducir y usan el mismo par de modelos y los mismos supuestos sobre la transferencia de contexto. La habilidad elige una sola opción en cada caso.
+
+| Ejemplo | Solo el modelo principal | Con un agente | Elección de la habilidad |
 | --- | ---: | ---: | --- |
-| Edición pequeña | **0.2600** | 0.9972 | Modelo principal |
-| Extracción a gran escala | 11.3900 | **5.8169** | Agente |
+| Cambiar el texto de un botón | **0.2600** | 0.9972 | Hacer el cambio en el chat principal |
+| Extraer evidencias de muchos informes de pruebas | 11.3900 | **5.8169** | Delegar la extracción |
 
 Las cifras son **estimaciones en créditos de Codex Standard obtenidas por simulación** con las [tarifas incluidas](task-orchestrator/scripts/standard.json) del 2026-12-25. El consumo real de tokens, la calidad, los límites de la cuenta y los cargos pueden variar. La calculadora simula los fallos de caché. Los aciertos de caché quedan fuera del control de la calculadora. [Reproduce ambas estimaciones](EXAMPLES.md) o consulta las [tarifas vigentes](https://learn.chatgpt.com/docs/pricing).
 
