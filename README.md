@@ -43,7 +43,7 @@ To install yourself, download and extract **`task-orchestrator-X.Y.Z.zip`** from
 | Windows | Double-click `Install-Windows.cmd` or run `py -3.13 -I -B install.py` |
 | macOS / Linux | Run `python3 -I -B install.py` |
 
-Upgrading from v1 or v2 to 3.0? Review your profile settings and run the 3.0 installer (`install.py`) with `--update`. Major upgrades require a manual install.
+Upgrading from v1, v2 or v3.0? Run the 3.1 installer once with `--update` to migrate the original profile rule. Automatic releases update skill files only. Review local customizations first.
 
 The default installer adds the skill, installs optional readers in an isolated Python environment and backs up existing instructions before adding a marked rule to your Codex profile. It uses a nonempty `AGENTS.override.md` first, then `AGENTS.md`. This affects **all projects in that profile**. Your selected chat model stays in place.
 
@@ -51,7 +51,7 @@ Open a new Codex chat and try this without naming the skill.
 
 > Review this repository's installation instructions. Compare them with the installer, list any mismatches and draft a corrected paragraph. Leave the files unchanged.
 
-Look for `task-orchestrator/SKILL.md` in the activity trace. The profile rule asks Codex to read the skill for multistep tasks. An agent launch is optional. For an explicit request, prefix your prompt with `$task-orchestrator`. Restart Codex if discovery needs a refresh.
+The profile starts with direct work. Local checks can finish without reading the skill or launching an agent. For an explicit request prefix your message with `$task-orchestrator`.
 
 ## How it chooses
 
@@ -64,7 +64,9 @@ Look for `task-orchestrator/SKILL.md` in the activity trace. The profile rule as
 
 For delegated work, the skill considers models and reasoning levels currently available to your Codex client and profile. It looks for options that meet the task’s quality requirements and have applicable pricing. It weighs the cost of mistakes, cached input, output, context transfer and retries. The main chat keeps the final check. You can ask it to skip agents or use a specific model.
 
-## What’s new in 3.0
+## What’s new in 3.1
+
+**Skip unnecessary setup.** Combine file reads, calculate and check locally, and keep only essential evidence in context. A verified loss in quality, token savings or credit savings withdraws a learned choice.
 
 **Check a strategy on the current task.** When a strategy check fits the task and budget, the harness proposes an approach, probes it with a bounded check, composes the result and verifies it against the acceptance criteria. It supports deterministic text previews and structured strategies. An experiment adds no automatic model calls and must avoid repeating actions with side effects.
 
@@ -90,12 +92,12 @@ Codex sessions on the same subscription share account usage. The credit estimate
 
 **Task Orchestrator compares suitable options before launching a worker.** Among options that meet your quality requirements and constraints, it favors the lowest estimated total cost. The estimate accounts for cache reuse, handoff, review and possible retries.
 
-The skill is active in both columns. It estimates two ways to do each task and chooses one. Both examples use the same pair of models and the same handoff assumptions.
+The planner requires at least 10% savings in **both tokens and credits** after overhead, or 20% in Performance. With equal context or missing evidence, work stays in the main chat. The second example assumes an isolated worker can avoid replaying a large conversation.
 
 | Task | Main model only | With a worker | Skill’s choice |
 | --- | ---: | ---: | --- |
-| Change a button label | **0.2600** | 0.9972 | Edit directly |
-| Collect results from many test reports | 11.3900 | **5.8169** | Delegate extraction |
+| Change a button label | **0.2600** | 8.2929 | Edit directly |
+| Collect results from many test reports | 25.8900 | **13.9894** | Delegate extraction |
 
 These examples illustrate the routing cost model. The figures are **simulated Codex Standard credits** using the [bundled rates](task-orchestrator/scripts/standard.json) from 2026-12-25. Actual token use, quality, account limits and charges can differ. The calculator models cache misses and cannot force a cache hit. [Reproduce both estimates](EXAMPLES.md) or check the [current rates](https://learn.chatgpt.com/docs/pricing).
 
@@ -107,7 +109,7 @@ For example, run this from the installed skill folder to use Adaptive mode and o
 python -I -B scripts/orchestrate.py configure --mode adaptive --updates auto --statistics on
 ```
 
-- **Manual installs** default to update notifications. Use `--updates auto` to opt in to updates at the next multistep preflight, with at most one check per UTC day. Automatic updates apply verified, compatible releases and protect local edits. Use `--updates manual` to handle updates yourself.
+- Manual installs default to notifications. `--updates auto` checks compatible releases on `plan --brief` or `start` at most once per UTC day. `--updates manual` disables checks.
 - **Local statistics** start off for manual installs. `--statistics on` stores aggregate statistics on this device without prompts or identifiers.
 - **Skip the profile edit** with `--no-global-rule`. To remove an existing managed rule, run the installer with `--remove-rule`. The skill stays installed.
 - **Install offline** with `--core-only`. This skips optional document readers. The profile rule is still added unless you opt out.

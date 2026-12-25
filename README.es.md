@@ -43,7 +43,7 @@ Si prefieres instalar la habilidad por tu cuenta, descarga **`task-orchestrator-
 | Windows | Haz doble clic en `Install-Windows.cmd` o ejecuta `py -3.13 -I -B install.py` |
 | macOS / Linux | Ejecuta `python3 -I -B install.py` |
 
-Para pasar de la versión 1 o 2 a la 3.0, revisa los ajustes del perfil y ejecuta el instalador de la 3.0 (`install.py`) con `--update`. El salto a una nueva versión principal se realiza manualmente.
+Para pasar de v1, v2 o v3.0, ejecuta una vez el instalador 3.1 con `--update` para renovar la regla original del perfil. Las actualizaciones automáticas solo cambian los archivos de la habilidad. Revisa antes las modificaciones locales.
 
 De forma predeterminada, el instalador añade la habilidad, instala las bibliotecas de lectura opcionales en un entorno de Python aislado y crea una copia de seguridad de las instrucciones existentes antes de añadir una regla delimitada por marcadores a tu perfil de Codex. Usa `AGENTS.override.md` si contiene instrucciones y, en caso contrario, usa `AGENTS.md`. El cambio afecta a **todos los proyectos de ese perfil**. El chat sigue usando el modelo que elegiste.
 
@@ -51,7 +51,7 @@ Abre un chat nuevo en Codex y prueba esta petición sin mencionar la habilidad.
 
 > Revisa las instrucciones de instalación de este repositorio. Compáralas con el instalador, enumera las discrepancias y redacta un párrafo corregido. Deja los archivos tal como están.
 
-Busca `task-orchestrator/SKILL.md` en el registro de actividad. La regla del perfil pide a Codex que lea la habilidad para las tareas de varios pasos. El uso de agentes es opcional. Para invocarla de forma explícita, empieza tu petición con `$task-orchestrator`. Si Codex aún no detecta la habilidad, reinícialo.
+Codex trabaja directamente por defecto. Las comprobaciones locales pueden completarse sin cargar la habilidad ni iniciar agentes. Para invocarla, escribe `$task-orchestrator` al principio.
 
 ## Cómo decide qué delegar
 
@@ -64,7 +64,9 @@ Busca `task-orchestrator/SKILL.md` en el registro de actividad. La regla del per
 
 Al delegar, la habilidad tiene en cuenta los modelos y niveles de razonamiento disponibles en tu cliente y perfil de Codex. Busca opciones que cumplan los requisitos de calidad de la tarea y tengan tarifas aplicables. Sopesa el coste de los errores, la entrada en caché, la salida, la transferencia de contexto y los reintentos. La verificación final queda en el chat principal. Puedes pedirle que trabaje sin agentes o que utilice un modelo concreto.
 
-## Novedades en la versión 3.0
+## Novedades en la versión 3.1
+
+**Menos llamadas de preparación.** Agrupa lecturas y cálculos locales y conserva las pruebas necesarias. Si una estrategia aprendida pierde calidad o deja de ahorrar tokens o créditos en una comparación verificada, se retira.
 
 **Comprueba una estrategia en la tarea en curso.** Cuando la tarea y el presupuesto lo permiten, la habilidad propone un enfoque, lo pone a prueba de forma acotada, compone el resultado y lo coteja con los criterios de aceptación. Admite vistas previas de texto deterministas y estrategias estructuradas. El experimento no genera llamadas automáticas al modelo y debe evitar repetir acciones con efectos secundarios.
 
@@ -90,12 +92,12 @@ Las sesiones de Codex de una misma suscripción comparten la cuota. Las estimaci
 
 Antes de delegar, Task Orchestrator compara automáticamente las opciones viables. Puede resolver la tarea en el chat principal o encargarla a un agente que cumpla los requisitos. Entre las opciones que alcanzan el mismo nivel de calidad exigido, elige la de menor coste total estimado. Tiene en cuenta la caché, la transferencia de contexto, la revisión y los reintentos.
 
-Las dos columnas de costes muestran alternativas para cada ejemplo con la habilidad activada. Los ejemplos se pueden reproducir y usan el mismo par de modelos y los mismos supuestos sobre la transferencia de contexto. La habilidad elige una sola opción en cada caso.
+El umbral de ahorro es del 10 % tanto en tokens como en créditos, incluidos los gastos de coordinación. En Performance es del 20 %. Con el mismo contexto o datos insuficientes, el trabajo se queda en el chat principal. En el segundo ejemplo, un agente evita procesar de nuevo una conversación larga.
 
 | Ejemplo | Solo el modelo principal | Con un agente | Elección de la habilidad |
 | --- | ---: | ---: | --- |
-| Cambiar el texto de un botón | **0.2600** | 0.9972 | Hacer el cambio en el chat principal |
-| Extraer evidencias de muchos informes de pruebas | 11.3900 | **5.8169** | Delegar la extracción |
+| Cambiar el texto de un botón | **0.2600** | 8.2929 | Hacer el cambio en el chat principal |
+| Extraer evidencias de muchos informes de pruebas | 25.8900 | **13.9894** | Delegar la extracción |
 
 Estos ejemplos ilustran el modelo de costes de asignación. Las cifras son **estimaciones en créditos de Codex Standard obtenidas por simulación** con las [tarifas incluidas](task-orchestrator/scripts/standard.json) del 2026-12-25. El consumo real de tokens, la calidad, los límites de la cuenta y los cargos pueden variar. La calculadora simula los fallos de caché. Los aciertos de caché quedan fuera del control de la calculadora. [Reproduce ambas estimaciones](EXAMPLES.md) o consulta las [tarifas vigentes](https://learn.chatgpt.com/docs/pricing).
 
@@ -107,7 +109,7 @@ Por ejemplo, ejecuta este comando desde la carpeta de la habilidad instalada par
 python -I -B scripts/orchestrate.py configure --mode adaptive --updates auto --statistics on
 ```
 
-- **Avisos de actualización.** Son la opción predeterminada en la instalación manual. Con `--updates auto`, la comprobación se realiza al preparar la próxima tarea de varios pasos, como máximo una vez al día en UTC. Las actualizaciones automáticas aplican versiones verificadas y compatibles y protegen los cambios locales. Usa `--updates manual` para gestionar las actualizaciones por tu cuenta.
+- La instalación manual activa los avisos. `--updates auto` busca versiones compatibles con `plan --brief` o `start` como máximo una vez al día UTC. `--updates manual` desactiva la comprobación.
 - **Estadísticas locales.** En la instalación manual están desactivadas de forma predeterminada. Con `--statistics on` se guardan estadísticas agregadas en el dispositivo sin guardar peticiones ni identificadores.
 - **Omite el cambio en el perfil** con `--no-global-rule`. Para quitar una regla que añadió el instalador, ejecútalo con `--remove-rule`. La habilidad sigue instalada.
 - **Instala sin conexión** con `--core-only`. Este modo omite las bibliotecas de lectura opcionales. La regla del perfil se añade de forma predeterminada y puedes omitirla.

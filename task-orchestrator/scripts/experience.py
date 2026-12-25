@@ -245,12 +245,12 @@ def result(status, **fields):
 
 
 def observe(home, task, size, strategies, *, baseline_score, candidate_score, baseline_cost,
-            candidate_cost, overhead, checks_passed, verified, mode, signal, fingerprint=None):
+            candidate_cost, overhead, checks_passed, verified, mode, signal, fingerprint=None, smaller=True):
     """Record aggregate evidence and update the group's learned policy atomically."""
     group = task, size
     if (not valid_group(*group) or type(mode) is not str or mode not in MODES
             or type(signal) is not str or signal not in SIGNALS
-            or type(checks_passed) is not bool or type(verified) is not bool
+            or type(smaller) is not bool or type(checks_passed) is not bool or type(verified) is not bool
             or not all(finite_number(value, 1) for value in (baseline_score, candidate_score))
             or not all(finite_number(value) for value in (baseline_cost, candidate_cost, overhead))):
         return result("invalid")
@@ -264,7 +264,7 @@ def observe(home, task, size, strategies, *, baseline_score, candidate_score, ba
         outcome = "ignored"
     elif not checks_passed or candidate_score < baseline_score:
         outcome = "regression"
-    elif total_cost < baseline_cost:
+    elif smaller and total_cost < baseline_cost:
         outcome = "win"
         savings = (baseline_cost - total_cost) / baseline_cost
     else:
@@ -286,10 +286,10 @@ def observe(home, task, size, strategies, *, baseline_score, candidate_score, ba
                     return result("duplicate", **current_result(db, group, current))
             aggregate(db, group, key, mode, signal, outcome, savings)
             status = "recorded"
-            if outcome == "regression":
+            if outcome in ("regression", "loss"):
                 reset_support(db, group, key)
                 if current is not None and current["strategies"] == key:
-                    current = restore(db, group, current, "regression")
+                    current = restore(db, group, current, "regression" if outcome == "regression" else "rollback")
                     status = "reverted"
             if outcome == "win" and (current is None or current["strategies"] != key):
                 candidate = evidence(db, group, key)

@@ -112,31 +112,36 @@ def propose(home, task, size, mode, baseline=0, *, signal="neutral", risk="norma
 
 
 def assessment(row, count=None):
-    if not isinstance(row, dict) or set(row) != {"cost", "checks", "passed"}:
+    if not isinstance(row, dict) or set(row) - {"tokens"} != {"cost", "checks", "passed"}:
         raise ValueError("Each observation requires cost, checks, passed.")
     checks = row["checks"]
     if (type(row["passed"]) is not bool or not isinstance(checks, list)
             or not 1 <= len(checks) <= 256 or any(type(v) is not bool for v in checks)
             or count is not None and count != len(checks)):
         raise ValueError("Use the same nonempty boolean rubric for each run.")
-    return dict(score=sum(checks)/len(checks), passed=row["passed"], cost=float(number(row["cost"])))
+    tokens = row.get("tokens")
+    if tokens is not None and (type(tokens) is not int or tokens <= 0):
+        raise ValueError("Use positive total tokens including cached input once.")
+    return dict(score=sum(checks)/len(checks), passed=row["passed"], cost=float(number(row["cost"])),
+                tokens=tokens)
 
 
-def learn(home, task, size, strategies, reference, candidate, overhead, mode, signal, identity=None):
+def learn(home, task, size, strategies, reference, candidate, overhead, mode, signal, identity=None, token_overhead=0):
     if identity is None:
-        identity = json.dumps([reference, candidate], sort_keys=True).encode()
+        identity = json.dumps([reference, candidate, overhead, token_overhead], sort_keys=True).encode()
     return module("experience")["observe"](
         home, task, size, strategies,
         baseline_score=reference["score"], candidate_score=candidate["score"],
         baseline_cost=reference["cost"], candidate_cost=candidate["cost"], overhead=overhead,
         checks_passed=candidate["passed"], verified=True, mode=mode, signal=signal,
+        smaller=("tokens" not in candidate or candidate["tokens"] + token_overhead < reference["tokens"]),
         fingerprint=hashlib.sha256(identity).digest())
 
 
 def compare(home, task, size, mode, data, *, record=False, enabled=False, risk="normal"):
     """Compare matched observations. Never execute arbitrary code or untrusted instructions."""
     allowed = {"matched", "verified", "baseline", "trials", "budget_base", "source",
-               "overhead", "spent_before", "facts"}
+               "overhead", "overhead_tokens", "spent_before", "facts"}
     if not isinstance(data, dict) or set(data) - allowed:
         raise ValueError("Only numeric observations and the documented fields are accepted.")
     base = assessment(data["baseline"])
@@ -164,10 +169,16 @@ def compare(home, task, size, mode, data, *, record=False, enabled=False, risk="
         return dict(result, reason="over_budget")
     if not base["passed"]:
         return dict(result, reason="repair_baseline_before_cost_comparison")
+    token_overhead = data.get("overhead_tokens")
+    if token_overhead is None or any(r["tokens"] is None for r in [base, *rows.values()]):
+        return dict(result, reason="missing_token_accounting")
+    if type(token_overhead) is not int or token_overhead < 0:
+        raise ValueError("Provide nonnegative integer overhead_tokens.")
+
     def net(row):
         return number(row["cost"]) + overhead
     winners = [name for name,r in rows.items() if r["passed"] and r["score"] >= base["score"]
-               and net(r) < number(base["cost"])]
+               and r["tokens"] + token_overhead < base["tokens"] and net(r) < number(base["cost"])]
     if winners:
         result["decision"] = min(winners, key=lambda n:(-rows[n]["score"], net(rows[n]), n))
     selected = result["decision"]
@@ -185,11 +196,13 @@ def compare(home, task, size, mode, data, *, record=False, enabled=False, risk="
                 continue
             store.add(tags)
             result["learning"].append(learn(home, task, size, list(tags), base,
-                                            rows[name], float(overhead), mode, signal))
+                                            rows[name], float(overhead), mode, signal,
+                                            token_overhead=token_overhead))
         if not store:
             name = min(rows, key=lambda n: (-rows[n]["score"], net(rows[n]), n))
             result["learning"].append(learn(home, task, size, plan["candidates"][name],
-                                            base, rows[name], float(overhead), mode, signal))
+                                            base, rows[name], float(overhead), mode, signal,
+                                            token_overhead=token_overhead))
     return result
 
 

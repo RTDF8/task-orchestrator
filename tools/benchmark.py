@@ -1,7 +1,9 @@
 """Run deterministic routing and log compaction scenarios with bundled inputs."""
 
 from dataclasses import dataclass
-from decimal import Decimal
+import json
+import subprocess
+import sys
 from io import BytesIO
 from pathlib import Path
 import runpy
@@ -10,8 +12,6 @@ import runpy
 SCRIPTS = Path(__file__).resolve().parents[1] / "task-orchestrator" / "scripts"
 LEADER = "gpt-6.3-astra"
 WORKER = "gpt-6.2-sol"
-LEADER_EXTRA = (2500, 0, 250)
-WORKER_EXTRA = (1500, 0, 300)
 
 
 @dataclass(frozen=True)
@@ -19,36 +19,46 @@ class Scenario:
     name: str
     work: tuple[int, int, int]
     expected: str
+    worker: tuple[int, int, int] | None = None
     fixed: tuple[int, int, int] = (0, 0, 0)
-    miss: str = "0"
-    retry: str = "0"
+    miss: str = "1"
+    retry: str = "0.15"
 
 
 SCENARIOS = (
-    Scenario("Short edit", (800, 0, 100), "direct", miss="0.1", retry="0.15"),
-    Scenario("Warm cache", (100000, 95000, 1000), "delegate"),
-    Scenario("Large QA report", (80000, 50000, 3000), "delegate", (12000, 9000, 1200), "0.1", "0.15"),
-    Scenario("Cache lost at handoff", (100000, 95000, 1000), "direct", miss="1"),
-    Scenario("First-pass completion", (6000, 0, 500), "delegate"),
-    Scenario("Retry penalty", (6000, 0, 500), "direct", retry="0.8"),
+    Scenario("Short edit", (800, 0, 100), "direct"),
+    Scenario("Warm cache", (1000000, 950000, 1000), "delegate", (500000, 475000, 1000), miss="0"),
+    Scenario("Large QA report", (200000, 100000, 3000), "delegate", (60000, 0, 1500), (12000, 9000, 1200)),
+    Scenario("Cache lost at handoff", (1000000, 950000, 1000), "direct", (500000, 475000, 1000)),
+    Scenario("First-pass completion", (100000, 0, 500), "delegate", (30000, 0, 500), retry="0"),
+    Scenario("Retry penalty", (100000, 0, 500), "direct", (30000, 0, 500), retry="0.8"),
+    Scenario("Same context", (200000, 0, 1000), "direct"),
 )
 
 
 def routing_benchmark():
-    route = runpy.run_path(str(SCRIPTS / "route.py"))
-    rates, stamp = route["rate_card"](offline=True)
-    print(f"Estimated Standard credits | {stamp} | leader={LEADER} worker={WORKER}")
-    print("Scenario | Direct | Always delegate | Adaptive | Expected / observed route")
-    for scenario in SCENARIOS:
-        direct, delegated, _, _ = route["evaluate"](
-            rates, LEADER, WORKER, scenario.work, scenario.fixed, LEADER_EXTRA, WORKER_EXTRA,
-            Decimal(scenario.miss), Decimal(scenario.retry),
-        )
-        winner = "delegate" if delegated < direct else "direct"
-        if winner != scenario.expected:
-            raise SystemExit(f"Unexpected route for {scenario.name}: {winner}")
-        print(f"{scenario.name} | {direct:.4f} | {delegated:.4f} | "
-              f"{min(direct, delegated):.4f} | {scenario.expected} / {winner}")
+    import tempfile
+    snapshot = {"models":[{"id": WORKER, "efforts":["medium","high"]}]}
+    print(f"Estimated Standard credits | leader={LEADER} worker={WORKER}")
+    print("Scenario | Direct | Always delegate | Adaptive | Expected / observed route | Tokens")
+    with tempfile.TemporaryDirectory() as home:
+        for scenario in SCENARIOS:
+            args = [sys.executable, "-I", "-B", str(SCRIPTS / "orchestrate.py"),
+                    "--codex-home", home, "plan", "--offline", "--stdin", "--task", "review",
+                    "--leader", LEADER, "--eligible", WORKER, "--work", *map(str, scenario.work),
+                    "--fixed", *map(str, scenario.fixed), "--miss", scenario.miss, "--retry", scenario.retry]
+            if scenario.worker:
+                args.extend(["--worker-work", *map(str, scenario.worker)])
+            output = subprocess.check_output(args, input=json.dumps(snapshot), text=True)
+            plan = json.loads(output)["decision"]
+            estimate = plan["estimates"][0]
+            direct, delegated = plan["direct_credits"], estimate["estimated_credits"]
+            winner = plan["action"]
+            if winner != scenario.expected:
+                raise SystemExit(f"Unexpected route for {scenario.name}: {winner}")
+            chosen = delegated if winner == "delegate" else direct
+            print(f"{scenario.name} | {direct:.4f} | {delegated:.4f} | {chosen:.4f} | "
+                  f"{scenario.expected} / {winner} | {plan['direct_total']} / {estimate['routed_total']}")
 
 
 def compaction_benchmark():

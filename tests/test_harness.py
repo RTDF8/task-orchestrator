@@ -15,11 +15,11 @@ SETTINGS = H["module"]("settings")
 
 
 def observed(cost, passed=True, checks=(True, True)):
-    return dict(cost=cost, checks=list(checks), passed=passed)
+    return dict(cost=cost, checks=list(checks), passed=passed, tokens=int(1000*cost))
 
 
 def pair(cost=4, **options):
-    return dict(matched=True, verified=True, source="prior", overhead=0.25, budget_base=20,
+    return dict(matched=True, verified=True, source="prior", overhead_tokens=120, overhead=0.25, budget_base=20,
                 baseline=observed(8), trials={"general": observed(cost)}, **options)
 
 
@@ -100,6 +100,28 @@ class HarnessTests(unittest.TestCase):
         data = {**pair(),"trials":{"learned":observed(2,False)}}
         self.assertEqual(self.run_pair(data)["learning"][0]["status"],"reverted")
         self.assertEqual(self.plan()["harness"]["reuse"],[])
+
+    def test_expensive_or_oversized_learned_step_is_withdrawn(self):
+        for loss, size in zip((dict(tokens=7880), dict(tokens=9000), dict(tokens=100, cost=7.76)),
+                              ("small", "medium", "large")):
+            self.key = self.home, "research", size
+            self.run_pair(pair())
+            self.run_pair(pair(3))
+            self.assertEqual(E["recommend"](*self.key)["strategies"], ["batch"])
+            data = {**pair(), "trials":{"learned":{**observed(2), **loss}}}
+            result = self.run_pair(data)
+            self.assertEqual(result["decision"], "baseline")
+            self.assertEqual(result["learning"][0]["status"], "reverted")
+            self.assertEqual(E["recommend"](*self.key)["strategies"], [])
+
+    def test_missing_or_invalid_tokens(self):
+        data = pair()
+        del data["trials"]["general"]["tokens"]
+        self.assertEqual(self.run_pair(data)["reason"], "missing_token_accounting")
+        for value in (True, -1, 0.5):
+            with self.assertRaises(ValueError):
+                self.run_pair({**pair(), "overhead_tokens": value})
+        self.assertEqual(E["recommend"](*self.key)["strategies"], [])
 
     def test_plan_and_projection(self):
         p = self.plan("--steps","3","--growth","1000","--reuse","0.75","--miss","0.5")

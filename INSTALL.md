@@ -57,14 +57,14 @@ The destination is `CODEX_HOME`, with `~/.codex` as the default. Profiles sharin
 | --- | --- |
 | `skills/task-orchestrator/` | Skill instructions and scripts |
 | `skill-runtimes/task-orchestrator/venv/` | Isolated Python environment for optional packages |
-| `AGENTS.override.md` or `AGENTS.md` | One marked instruction to consult the skill before multistep tasks |
+| `AGENTS.override.md` or `AGENTS.md` | One marked instruction to work directly by default and load the skill selectively |
 | `skill-backups/` | Local copies before replacing an existing instruction file or updating a different skill version |
 
 The installer selects a nonempty `AGENTS.override.md` first. Otherwise it uses `AGENTS.md`. It leaves `config.toml` alone. Running it again preserves an intact rule and stops on a damaged or customized block. If you later change which global file takes precedence, repeat activation. See [Codex instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
 
 ## Verify
 
-Start a **new** chat. If necessary restart Codex. Check that `$task-orchestrator` appears in the skill picker. Then try the example in the [README](README.md) without invoking it by name. Look for the skill read in the activity trace. A direct answer can be correct even if no subagent runs.
+Start a **new** chat. Check that `$task-orchestrator` appears in the skill picker. For a direct task there should be no skill preflight. To check explicit invocation, ask `$task-orchestrator explain how you compare costs`. Restart Codex if needed.
 
 If the skill is missing, verify your active profile and workspace policies. If it is listed but the rule has no effect, check the active global instruction file, the project instructions and whether you used the skill-only method. If your client lacks subagents, the main chat can use the tools directly.
 
@@ -84,9 +84,9 @@ For a shared repository, an alternative is to place the nested skill in `.agents
 
 ## Updates
 
-To upgrade from v1 or v2 to 3.0, download and extract the 3.0 release and review your existing settings. From the extracted folder, run `py -3.13 -I -B install.py --update` on Windows or `python3 -I -B install.py --update` on macOS and Linux. Major upgrades require a manual install, even with automatic updates enabled.
+To upgrade from v1, v2 or v3.0, review the extracted 3.1 release. Run `py -3.13 -I -B install.py --update` on Windows or `python3 -I -B install.py --update` on macOS and Linux. A profile that already received the 3.1 files automatically still needs this one-time step for the new rule. The installer backs up and replaces only recognized unmodified blocks. Use `--no-global-rule` to leave the instructions alone.
 
-The installer accepts the same preferences as the controller. Use `--update --mode adaptive --updates auto` for an upgrade with automatic compatible releases. Checks run at most once per UTC day at multistep preflight. Auto mode trusts the GitHub publisher. It verifies the asset digest and refuses a new major version, changed dependencies or modified local files. See [forced checks, rollback and the optional SessionStart hook](task-orchestrator/references/adaptive.md#updates-and-an-optional-session-hook).
+The installer accepts the same preferences as the controller. Use `--update --mode adaptive --updates auto` for an upgrade with automatic compatible releases. Checks run at most once per UTC day on `plan --brief` or `start`. Auto mode trusts the GitHub publisher. It verifies the asset digest and refuses a new major version, changed dependencies or modified local files. See [forced checks, rollback and the optional SessionStart hook](task-orchestrator/references/adaptive.md#updates-and-an-optional-session-hook).
 
 Download the new version and review the changes. Run the same install command with `--update` and your chosen flags. A different existing skill moves to a timestamped backup before replacement. If you previously used `--no-global-rule`, pass it again to keep that preference. Modified instruction blocks require manual review.
 

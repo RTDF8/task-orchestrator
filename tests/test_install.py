@@ -54,9 +54,20 @@ class InstallerTests(unittest.TestCase):
         data = original + b"\r\n" + activation["LEGACY_BLOCK"].replace(b"\n", b"\r\n")
         self.primary.write_bytes(data)
         self.run_installer()
-        self.assertEqual(self.primary.read_bytes(), data)
+        migrated = original + b"\r\n" + activation["RU_BLOCK"].replace(b"\n", b"\r\n")
+        self.assertEqual(self.primary.read_bytes(), migrated)
         self.run_installer("--remove-rule")
         self.assertEqual(self.primary.read_bytes(), original)
+
+    def test_upgrade_v30_rule_preserves_surrounding_bytes_and_is_idempotent(self):
+        activation = runpy.run_path(str(KIT / "task-orchestrator/scripts/activate.py"))
+        for nl in (b"\n", b"\r\n"):
+            def wrapped(key):
+                return b"\xef\xbb\xbf# before\n\n" + activation[key].replace(b"\n", nl) + b"\n# after"
+            self.primary.write_bytes(wrapped("V30_BLOCK"))
+            self.run_installer()
+            self.assertEqual(self.primary.read_bytes(), wrapped("BLOCK"))
+            self.assertEqual(activation["prepare"](self.home), [])
 
     def test_update_preserves_previous_skill(self):
         self.run_installer()

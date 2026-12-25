@@ -74,13 +74,13 @@
       "probe_fraction": 0.05
     },
     "economy": {
-      "minimum_gain": 0.05,
+      "minimum_gain": 0.1,
       "minimum_effort": "low",
       "max_excerpts": 1800,
       "probe_fraction": 0.01
     },
     "critical": {
-      "minimum_gain": 0.03,
+      "minimum_gain": 0.1,
       "minimum_effort": "low",
       "max_excerpts": 1000,
       "probe_fraction": 0

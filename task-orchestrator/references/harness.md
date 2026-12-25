@@ -47,24 +47,26 @@ Pipe the following example JSON into `python3 -I -B scripts/harness.py compare -
   "budget_base": 20,
   "spent_before": 0.1,
   "overhead": 0.05,
+  "overhead_tokens": 400,
   "facts": {"expected": 1.5, "actual": 2.8, "passed": true},
-  "baseline": {"cost": 2, "passed": true, "checks": [true, true, true]},
+  "baseline": {"cost": 2, "tokens": 20000, "passed": true, "checks": [true, true, true]},
   "trials": {
-    "general": {"cost": 1.7, "passed": true, "checks": [true, true, true]},
-    "domain": {"cost": 1.3, "passed": false, "checks": [true, false, true]},
-    "combined": {"cost": 1.4, "passed": true, "checks": [true, true, true]}
+    "general": {"cost": 1.7, "tokens": 17000, "passed": true, "checks": [true, true, true]},
+    "domain": {"cost": 1.3, "tokens": 13000, "passed": false, "checks": [true, false, true]},
+    "combined": {"cost": 1.4, "tokens": 14000, "passed": true, "checks": [true, true, true]}
   }
 }
 ~~~
 
 - Use identical fixed inputs, scope, model settings and rubric. A distinct measurement must exist for every submitted alternative. Set `passed` from mandatory tests and `checks` from the same ordered boolean rubric. Mark `verified` only after independent verification. An unsuccessful baseline needs repair before comparing costs.
 - The fixed signals derive from failed hard checks, retries, actual cost above 125% of forecast, context growth or less than 20% cached input. The plan exposes the action set per name. Pass the same facts as the signal used to select the approach. Submit `learned` when testing the active set. Missing or untested blends never inherit the separate gains of their components.
+- For model comparisons, include positive integer `tokens` in every row and a nonnegative integer `overhead_tokens` for extra work. Include cached tokens once. If token data is missing, keep the baseline and skip learning. A candidate must improve both totals after overhead. The local log preview compares characters for its narrow evidence-preservation task only.
 - Price each result in the same credits, including retries. `overhead` covers shared incremental coordination and evaluation. Use `prior` only for existing independent measurements. For `pilot`, the budget check counts every additional candidate cost plus overhead and previous spend. `extra_credits` reports that total. The decision ranks reusable workflows at their own cost plus overhead. It is not a claim that this exploratory run saved money.
 - The CLI checks declared numbers and gates. It cannot certify the truth of caller-provided observations. A failed gate, lower rubric score or no net gain prevents selection. The best accepted score wins, then lower cost. An over-budget run cannot teach a new policy.
 
 ## Personal experience, rollback and privacy
 
-Experience uses the same local statistics opt-in. The library stores fixed labels, counts, relative gains, version transitions and duplicate-suppression fingerprints in `skill-runtimes/task-orchestrator/experience.sqlite3`. It never writes the source text, answers or task instructions. Identical numeric comparisons are treated as repeats. Confirmation requires two distinct supporting wins in one group. An active policy that regresses on a verified quality comparison reverts to a supported predecessor if available. Cost-only losses are counted. The model still checks relevance and permissions before applying advice. The skill and global rules stay unchanged.
+Experience uses the same local statistics opt-in. The library stores fixed labels, counts, relative gains, version transitions and duplicate-suppression fingerprints in `skill-runtimes/task-orchestrator/experience.sqlite3`. It never writes the source text, answers or task instructions. Identical numeric comparisons are treated as repeats. Confirmation requires two distinct supporting wins in one group. A verified loss of quality or a failure to reduce either measured total withdraws the preference immediately. A supported predecessor can return. Two fresh wins are needed to reinstate the withdrawn strategy. The model still checks relevance and permissions before applying advice. The skill and global rules stay unchanged.
 
 ~~~sh
 python3 -I -B scripts/experience.py report

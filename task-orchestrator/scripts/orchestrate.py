@@ -89,6 +89,11 @@ def pick_task_effort(task, model, levels, mode, risk):
     return next((e for e in LEVELS[minimum:] if e in levels), None)
 
 
+def total(usage):
+    # Cached input is already included in input. It affects price only.
+    return usage[0] + usage[2]
+
+
 def select(args, state, rates, home, use_stats=False):
     """All candidates must pass the caller's task-specific quality and access checks."""
     forecast = module("forecast")["forecast"]
@@ -96,6 +101,8 @@ def select(args, state, rates, home, use_stats=False):
     work = tuple(projection["tokens"])
     fixed = ROUTE["checked"](tuple(args.fixed))
     extra = ROUTE["checked"](tuple(args.leader_extra))
+    setup = ROUTE["checked"](tuple(args.setup))
+    extra = tuple(a + b for a, b in zip(extra, setup))
     brief = ROUTE["checked"](tuple(args.worker_extra))
     if not sum(work):
         raise ValueError("Estimate nonzero work or use start.")
@@ -109,6 +116,8 @@ def select(args, state, rates, home, use_stats=False):
         answer["reason"] = "unpriced_main_model"
         return answer
     answer["direct_tokens"] = list(work)
+    direct = total(work) + total(fixed)
+    answer["direct_total"] = direct
     mode = state["mode"]
     required = D(str(POLICY["modes"][mode]["minimum_gain"]))
     answer["minimum_saving_percent"] = float(required * 100)
@@ -148,19 +157,27 @@ def select(args, state, rates, home, use_stats=False):
         base, cost, saving, limit = ROUTE["evaluate"](
             rates, args.leader, model, work, fixed, extra, brief,
             args.miss, retry, tuple(job))
-        row = dict(model=model, effort=effort, estimated_credits=float(cost),
+        # Reserve one whole token for a fractional expected retry.
+        routed = total(fixed) + total(extra) + math.ceil((1 + retry) * (total(job) + total(brief)))
+        token_gain = D(direct - routed) / direct
+        clears = (cost < base and saving >= required * 100 and routed < direct
+                  and token_gain >= required and not predicted["warnings"])
+        row = dict(routed_total=routed, token_saving_percent=round(float(token_gain * 100), 2),
+                   eligible=clears, model=model, effort=effort, estimated_credits=float(cost),
                    saving_percent=round(float(saving), 2), verified_history=observed,
                    retry=float(retry), estimated_output=job[2], worker_tokens=job,
                    calibration=predicted["source"], warnings=predicted["warnings"],
                    worker_credits=float(cost - ROUTE["credits"](fixed, rates[args.leader])
                                         - ROUTE["credits"](extra, rates[args.leader])))
         answer["estimates"].append(row)
-        if cost < base and saving >= required * 100 and (best is None or cost < best[0]):
+        if clears and (best is None or cost < best[0]):
             best = cost, row
     if best:
         row = best[1]
         answer.update(action="delegate", model=row["model"], effort=row["effort"],
-                      reason="lower_estimate_meets_quality_and_margin")
+                      reason="quality_token_and_credit_margins_met")
+    elif any(r["token_saving_percent"] < answer["minimum_saving_percent"] for r in answer["estimates"]):
+        answer["reason"] = "insufficient_token_savings"
     elif answer["estimates"]:
         answer["reason"] = "handoff_or_uncertainty_outweighs_saving"
     return answer
@@ -199,7 +216,7 @@ def session_hook(home):
     except Exception:
         status = "error"
     message = {
-        "updated": "Task Orchestrator updated. Read the installed skill for multistep tasks.",
+        "updated": "Task Orchestrator updated. Use direct work by default.",
         "available": "A stable Task Orchestrator update is available. Mention it once.",
         "blocked": "Task Orchestrator needs manual update review. Preserve user edits.",
     }.get(status)
@@ -220,6 +237,7 @@ def main():
         item.add_argument("--offline", action="store_true", help="No network or App Server.")
         item.add_argument("--stdin", action="store_true", help="Read normalized snapshot JSON from stdin.")
         item.add_argument("--mode", choices=CONFIG["MODES"], help="One decision only.")
+    item.add_argument("--brief", action="store_true", help="Combine update check and compact decision.")
     item.add_argument("--task", choices=tuple(POLICY["task_floors"]), required=True)
     item.add_argument("--risk", choices=("normal", "elevated", "high"), default="normal")
     item.add_argument("--size", choices=("small", "medium", "large"), default="medium")
@@ -227,7 +245,8 @@ def main():
     item.add_argument("--eligible", nargs="+", type=model_name, default=[])
     item.add_argument("--no-agents", action="store_true")
     for flag, default in (("work", None), ("fixed", (0, 0, 0)), ("worker-work", None),
-                          ("leader-extra", (1200, 0, 200)), ("worker-extra", (800, 0, 150))):
+                          ("leader-extra", (1200, 0, 200)), ("worker-extra", (18000, 0, 150)),
+                          ("setup", (32000, 0, 300))):
         item.add_argument("--" + flag, nargs=3, type=int, default=default,
                           metavar=("INPUT", "CACHED", "OUTPUT"), required=flag == "work")
     item.add_argument("--steps", type=int, default=1)
@@ -249,14 +268,14 @@ def main():
         return dict(version=VERSION, settings=prefs)
     prefs = CONFIG["load"](home)
     result = dict(version=VERSION, settings=prefs)
-    if args.command == "start" and not args.offline:
+    if (args.command == "start" or getattr(args, "brief", False)) and not args.offline:
         if HERE.parent == home / "skills" / "task-orchestrator":
             try:
                 result["update"] = module("update")["check"](home, prefs["updates"])
             except Exception:
                 result["update"] = {"status": "error"}
             if result["update"].get("status") == "updated":
-                result["next"] = "Read the updated skill and repeat start."
+                result["next"] = "Read the updated skill and repeat the command."
                 return result
         else:
             result["update"] = {"status": "unmanaged"}
@@ -299,7 +318,7 @@ def main():
             result["unit"] = "Estimated Codex Standard credits, separate from account limits"
             result["rates"] = stamp
             result["assumptions"] = dict(cache_miss=float(args.miss), retry=float(args.retry),
-                                         leader_extra=args.leader_extra, worker_extra=args.worker_extra)
+                                         setup=args.setup, leader_extra=args.leader_extra, worker_extra=args.worker_extra)
             result["decision"] = select(args, result, rates, home, prefs["statistics"])
     decision = result["decision"]
     signal = "overrun" if any(r["warnings"] for r in decision.get("estimates", [])) else (
@@ -312,6 +331,16 @@ def main():
         result["harness"]["candidates"] = {}
         result["harness"]["reuse"] = []
         result["harness"]["apply"] = []
+    if args.brief:
+        summary = {k:result[k] for k in ("mode","quota","update","version","settings") if k in result}
+        summary.update({k:v for k,v in decision.items() if k not in ("estimates","excluded","direct_tokens")})
+        if decision["action"] == "delegate":
+            row = next(r for r in decision["estimates"] if r["model"] == decision["model"])
+            for k in ("routed_total","estimated_credits","worker_credits","worker_tokens"):
+                summary[k] = row[k]
+        if result["harness"]["apply"]:
+            summary["apply"] = result["harness"]["apply"]
+        return summary
     del result["models"]
     return result
 

@@ -33,7 +33,8 @@ class AdaptiveTests(unittest.TestCase):
 
     def plan(self, *args, used=80, models=ROWS):
         return self.run_script("plan", "--offline", "--stdin", "--leader", LEAD,
-                               "--work", "50000", "10000", "2000", "--eligible", SOL, LUNA, FUTURE,
+                               "--work", "150000", "10000", "2000",
+                               "--worker-work", "15000", "1000", "2000", "--eligible", SOL, LUNA, FUTURE,
                                "--task", "code", *args,
                                data={"models": models, "windows": [{"used_percent": used}]})["decision"]
 
@@ -79,9 +80,39 @@ class AdaptiveTests(unittest.TestCase):
 
     def test_small_step_or_lost_cache_stays_direct(self):
         self.assertEqual(self.plan("--work", "500", "0", "50")["action"], "direct")
-        warm = ("--work", "1000000", "1000000", "10")
+        warm = ("--work", "2000000", "2000000", "10",
+                "--worker-work", "1550000", "1550000", "10", "--retry", "0")
         self.assertEqual(self.plan(*warm, "--miss", "0")["action"], "delegate")
         self.assertEqual(self.plan(*warm)["action"], "direct")
+
+    def test_strict_dual_gate_and_cached_subset(self):
+        full = self.plan("--worker-work", "150000", "10000", "2000")
+        self.assertEqual(full["direct_total"], 152000)
+        row = full["estimates"][0]
+        self.assertLess(row["estimated_credits"], full["direct_credits"])
+        self.assertGreater(row["routed_total"], full["direct_total"])
+        self.assertFalse(row["eligible"])
+        self.assertEqual(full["reason"], "insufficient_token_savings")
+        self.assertEqual(self.plan("--setup", "200000", "200000", "0")["action"], "direct")
+        for used in (10, 80, 95):
+            self.assertGreaterEqual(self.plan(used=used)["minimum_saving_percent"], 10)
+
+    def test_setup_retry_fixed_and_compact_decision(self):
+        plan = self.plan("--fixed", "10000", "9000", "0", "--retry", "0.5")
+        row = plan["estimates"][0]
+        self.assertEqual(plan["direct_total"], 162000)
+        self.assertEqual(row["routed_total"], 10000+32300+1400+int(1.5*(17000+18150)))
+        self.assertEqual(plan["action"], "delegate")
+        args = ("plan", "--offline", "--stdin", "--leader", LEAD, "--work", "150000", "10000",
+                "2000", "--eligible", SOL, "--task", "code", "--brief")
+        result = self.run_script(*args, data={"models":ROWS})
+        self.assertEqual(result["action"], "direct")
+        result = self.run_script(*args, "--worker-work", "15000", "0", "2000", data={"models":ROWS})
+        self.assertEqual(result["action"], "delegate")
+        self.assertLess(result["routed_total"], result["direct_total"])
+        self.assertNotIn("models", result)
+        self.assertNotIn("estimates", result)
+        self.assertNotIn("harness", result)
 
     def test_opt_in_history_changes_only_the_matching_group(self):
         self.run_script("configure", "--statistics", "on")

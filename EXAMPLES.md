@@ -2,7 +2,17 @@
 
 [Overview](README.md) · [Русский](README.ru.md) · [All flags](task-orchestrator/references/tools.md)
 
-The skill compares the cost of doing a task in the main chat with the cost of handing it to a qualified worker. Both paths use the skill. At equal quality and within your constraints, the lower estimate wins. Only the chosen path runs. The calculator below models the decision without executing either task.
+## Reproduce the 3.1 decision
+
+Run `python3 -I -B tools/benchmark.py` from this repository. On Windows use `py -3.13`. The [seven offline scenarios](BENCHMARKS.md) exercise the installed planner logic with temporary settings and no model calls.
+
+A small label change stays in the main chat at 0.2600 estimated Standard credits. Delegation with the default setup allowance would cost 8.2929. In normal use this edit skips planning completely.
+
+For a large test report, the synthetic main chat would use 216,200 tokens including repeated context. A qualified worker receiving only the relevant material brings the estimate to 138,498 tokens including setup and possible retries. Estimated credits fall from 25.8900 to 13.9894. If the worker sees the same workload or savings lack evidence, work stays in the main chat. [Assumptions](task-orchestrator/references/adaptive.md).
+
+## Inspect prices separately
+
+The two historical examples below use `route.py` for credit arithmetic with different assumptions. They omit the 3.1 setup reserve and use the same workload for both models. The 3.1 planner would keep both tasks direct because the handoff adds tokens. Use `orchestrate.py plan` for routing.
 
 These two scenarios run offline from a fresh checkout. They use the [2026-12-25 rate snapshot](task-orchestrator/scripts/standard.json) and synthetic token counts. No Codex session, private files or model calls are needed. Use Python 3.11+ and replace `python3` with `py -3.13` on Windows.
 
@@ -18,7 +28,7 @@ python3 -I -B task-orchestrator/scripts/route.py --offline --leader gpt-6.3-astr
 
 The main chat's handoff and review alone cost 0.7500 credits. Completing this small edit directly is cheaper even before the worker starts.
 
-## 2. Delegate the review of test reports
+## 2. Price a hypothetical review of test reports
 
 ~~~sh
 python3 -I -B task-orchestrator/scripts/route.py --offline --leader gpt-6.3-astra --eligible gpt-6.2-sol --work 80000 50000 3000 --fixed 12000 9000 1200 --leader-extra 2500 0 250 --worker-extra 1500 0 300 --miss 0.1 --retry 0.15
@@ -31,7 +41,7 @@ python3 -I -B task-orchestrator/scripts/route.py --offline --leader gpt-6.3-astr
 | Extraction including worker overhead when applicable | 9.5000 | 3.1769 |
 | **Total** | **11.3900** | **5.8169** |
 
-**The skill delegates evidence collection and keeps the release decision in the main chat.** For the new sign-up flow, ask the worker for one row per acceptance criterion. These fictional rows illustrate the difference between a failure and missing evidence.
+**For a hypothetical split, keep the release decision in the main chat.** For the new sign-up flow, ask the worker for one row per acceptance criterion. These fictional rows illustrate the difference between a failure and missing evidence.
 
 | Acceptance criterion | Evidence | What the main chat checks |
 | --- | --- | --- |

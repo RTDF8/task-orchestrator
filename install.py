@@ -77,7 +77,7 @@ def install(args, home, target, settings, updater):
         return
     preferences = settings["options"](home, args, installing=True)
     if not args.no_global_rule:
-        print("Adding the Task Orchestrator rule for multi-step tasks in this profile.")
+        print("Configuring the direct-work rule for Task Orchestrator in this profile.")
         print("Existing global instructions are backed up before changes. Opt out with --no-global-rule.")
         edits = enable["prepare"](home)
     if target.is_symlink() or target.resolve() != (home/"skills").resolve()/NAME:
