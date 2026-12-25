@@ -1,6 +1,8 @@
 # Local routing statistics
 
-Statistics start disabled. Set `"statistics": true` in `skill-runtimes/task-orchestrator/settings.json` under your Codex profile to enable them. The profile defaults to `CODEX_HOME` or `~/.codex`. Pass `--codex-home PATH` to select another profile.
+The setup page preselects local statistics. A manual installation without flags leaves statistics off. Set `"statistics": true` in `skill-runtimes/task-orchestrator/settings.json` under your Codex profile to enable them. The profile defaults to `CODEX_HOME` or `~/.codex`. Pass `--codex-home PATH` to select another profile.
+
+Use [automatic counter extraction](measurement.md) for completed workers with verifiable scope. Never record the same worker again manually. [Strategy evidence](harness.md) has its own report and reset command.
 
 Record an observation only when the user has enabled statistics and direct counters are available for work actually performed. Measure the same scope for every observation in a group. Include tokens and time consumed by any retries in that scope. Input includes its cached portion. Output includes reported reasoning tokens once. Use wall-clock duration in seconds and count retries after the first attempt.
 

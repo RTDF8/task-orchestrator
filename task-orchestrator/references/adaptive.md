@@ -1,5 +1,7 @@
 # Adaptive routing in Task Orchestrator 2
 
+Version 3 adds [tested strategies and local experience](harness.md), [growing context estimates](forecast.md) and [completed worker measurements](measurement.md).
+
 The coordinator uses Python 3.11+ for a structured decision and the client's own delegation tools. A recommendation by itself cannot launch workers, change the subscription or enforce a hard limit. An installed skill relies on Codex following its instructions.
 
 ## One preflight per multistep request
@@ -47,12 +49,12 @@ python3 -I -B "$S/orchestrate.py" plan --offline --stdin --task code --size larg
 - `--miss` defaults to 1, assuming all previously cached worker input loses the discount. `--retry` defaults to 0.15 for one extra worker pass. Both are fractions. The skill cannot force a cache hit. [Examples and formula](tools.md).
 - `--eligible` contains only models that can handle this specific job. Known prices alone do not qualify a model. Missing rates or an unknown policy lead to direct work if no acceptable alternative remains. Each worker must clear the savings margin including overhead. Ties stay in the chat.
 - `--task` accepts extract, code, visual, writing, research, planning, review or data. `--size` is small, medium or large. `--risk` is normal, elevated or high. `--no-agents` forces direct work.
-- [Local statistics](stats.md) are off by default. When enabled, after ten verified outcomes for the same task, size, model and effort, a pass rate below 85% disqualifies that route. Observed retry frequency and mean output may raise the estimated cost. Unavailable counters mean no observation.
+- [Local statistics](stats.md) are off by default. When enabled, after ten verified outcomes for the same task, size, model and effort, a pass rate below 85% disqualifies that route. Observed retries, input, uncached input and output can raise the estimate. A large mismatch can trigger a warning after the first verified example. Unavailable counters mean no observation.
 - `configure --show-report on` requests a short user-facing routing summary. Include the effective mode, selected route and reason, and label estimated credits.
 
 ## Updates and an optional session hook
 
-Installer-managed profiles default to `notify`. `configure --updates auto` opts into replacing the installed skill from stable releases in RTDF8/task-orchestrator. `configure --updates manual` disables automatic checks. A bare folder copy has no integrity baseline. Use the installer once before enabling updates.
+The setup page preselects automatic updates. Manual installations without flags default to `notify`. `configure --updates auto` opts into replacing the installed skill from stable releases in RTDF8/task-orchestrator. `configure --updates manual` disables automatic checks. A bare folder copy has no integrity baseline. Use the installer once before enabling updates.
 
 Checks run at most once per UTC day at `start`. To check now run `python3 -I -B "$S/update.py" --check --force`. In auto mode that can install a release. Add `--mode notify` to check without installing. Run `python3 -I -B "$S/update.py" --rollback` to restore the previous automatic update and hold the reverted release. Run both commands outside the installed skill directory.
 

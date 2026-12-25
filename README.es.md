@@ -12,7 +12,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-0BSD-177665" alt="0BSD"></a>
 </p>
 
-<p align="center"><strong>Conserva las decisiones en el chat principal. Delega cuando compense.</strong></p>
+<p align="center"><strong>Planifica tareas de varios pasos en Codex, prueba estrategias en la tarea en curso y reutiliza la experiencia local verificada.</strong></p>
 
 <p align="center">
   <a href="https://rtdf8.github.io/task-orchestrator/"><strong>Instalar en Codex</strong></a> ·
@@ -43,7 +43,7 @@ Si prefieres instalar la habilidad por tu cuenta, descarga **`task-orchestrator-
 | Windows | Haz doble clic en `Install-Windows.cmd` o ejecuta `py -3.13 -I -B install.py` |
 | macOS / Linux | Ejecuta `python3 -I -B install.py` |
 
-Para actualizar desde la versión 1, ejecuta el instalador (`install.py`) de la última versión con `--update`.
+Para pasar de la versión 1 o 2 a la 3.0, revisa los ajustes del perfil y ejecuta el instalador de la 3.0 (`install.py`) con `--update`. El salto a una nueva versión principal se realiza manualmente.
 
 De forma predeterminada, el instalador añade la habilidad, instala las bibliotecas de lectura opcionales en un entorno de Python aislado y crea una copia de seguridad de las instrucciones existentes antes de añadir una regla delimitada por marcadores a tu perfil de Codex. Usa `AGENTS.override.md` si contiene instrucciones y, en caso contrario, usa `AGENTS.md`. El cambio afecta a **todos los proyectos de ese perfil**. El chat sigue usando el modelo que elegiste.
 
@@ -64,7 +64,17 @@ Busca `task-orchestrator/SKILL.md` en el registro de actividad. La regla del per
 
 Al delegar, la habilidad tiene en cuenta los modelos y niveles de razonamiento disponibles en tu cliente y perfil de Codex. Busca opciones que cumplan los requisitos de calidad de la tarea y tengan tarifas aplicables. Sopesa el coste de los errores, la entrada en caché, la salida, la transferencia de contexto y los reintentos. La verificación final queda en el chat principal. Puedes pedirle que trabaje sin agentes o que utilice un modelo concreto.
 
-## Novedades en la versión 2.0
+## Novedades en la versión 3.0
+
+**Comprueba una estrategia en la tarea en curso.** Cuando la tarea y el presupuesto lo permiten, la habilidad propone un enfoque, lo pone a prueba de forma acotada, compone el resultado y lo coteja con los criterios de aceptación. Admite vistas previas de texto deterministas y estrategias estructuradas. El experimento no genera llamadas automáticas al modelo y debe evitar repetir acciones con efectos secundarios.
+
+**Limita el coste del experimento.** El coste adicional estimado puede ser de hasta el 15 % del coste de referencia en Performance, el 5 % en Balanced, el 1 % en Economy y el 0 % en Critical. Adaptive aplica el límite del modo activo. Los pronósticos para varios pasos tienen en cuenta la entrada en caché y siguen siendo estimaciones.
+
+**Reutiliza la experiencia local verificada.** Con las estadísticas locales activadas, una estrategia puede pasar a ser la preferida tras dos victorias en comparaciones por pares verificadas. Esa preferencia se puede revertir. Para registrar el consumo se necesitan valores medidos de los contadores. El aprendizaje actualiza una preferencia local y conserva los pesos del modelo.
+
+El sistema de evaluación de Task Orchestrator es una implementación independiente inspirada en el trabajo de Google Research, sin dependencia ni afiliación con el proveedor. [Evaluación de estrategias](task-orchestrator/references/harness.md) · [Medición](task-orchestrator/references/measurement.md) · [Pronósticos](task-orchestrator/references/forecast.md) · [Repositorio de la investigación](https://github.com/google-research/harness2) · [Artículo](https://arxiv.org/abs/2610.14224)
+
+## Modos de asignación
 
 | Modo | Cómo funciona |
 | --- | --- |
@@ -74,7 +84,7 @@ Al delegar, la habilidad tiene en cuenta los modelos y niveles de razonamiento d
 | **Economy** | Da más peso al ahorro de cuota dentro de los requisitos de calidad. |
 | **Critical** | Aplica el criterio más estricto de gasto cuando queda poca cuota. |
 
-Las sesiones de Codex de una misma suscripción comparten la cuota. Las estimaciones en créditos de abajo corresponden a tareas individuales y son independientes del límite restante de la cuenta. Al compactarse el contexto, se conserva el estado necesario para retomar el trabajo. [Selección adaptativa](task-orchestrator/references/adaptive.md) · [Pruebas de rendimiento](BENCHMARKS.md)
+Las sesiones de Codex de una misma suscripción comparten la cuota. Las estimaciones en créditos de abajo corresponden a tareas individuales y son independientes del límite restante de la cuenta. Al compactarse el contexto, se conserva el estado necesario para retomar el trabajo. [Selección adaptativa](task-orchestrator/references/adaptive.md) · [Pruebas del modelo de costes](BENCHMARKS.md)
 
 ## Cómo elige la habilidad la opción de menor coste
 
@@ -87,7 +97,7 @@ Las dos columnas de costes muestran alternativas para cada ejemplo con la habili
 | Cambiar el texto de un botón | **0.2600** | 0.9972 | Hacer el cambio en el chat principal |
 | Extraer evidencias de muchos informes de pruebas | 11.3900 | **5.8169** | Delegar la extracción |
 
-Las cifras son **estimaciones en créditos de Codex Standard obtenidas por simulación** con las [tarifas incluidas](task-orchestrator/scripts/standard.json) del 2026-12-25. El consumo real de tokens, la calidad, los límites de la cuenta y los cargos pueden variar. La calculadora simula los fallos de caché. Los aciertos de caché quedan fuera del control de la calculadora. [Reproduce ambas estimaciones](EXAMPLES.md) o consulta las [tarifas vigentes](https://learn.chatgpt.com/docs/pricing).
+Estos ejemplos ilustran el modelo de costes de asignación. Las cifras son **estimaciones en créditos de Codex Standard obtenidas por simulación** con las [tarifas incluidas](task-orchestrator/scripts/standard.json) del 2026-12-25. El consumo real de tokens, la calidad, los límites de la cuenta y los cargos pueden variar. La calculadora simula los fallos de caché. Los aciertos de caché quedan fuera del control de la calculadora. [Reproduce ambas estimaciones](EXAMPLES.md) o consulta las [tarifas vigentes](https://learn.chatgpt.com/docs/pricing).
 
 ## Opciones de instalación y uso
 

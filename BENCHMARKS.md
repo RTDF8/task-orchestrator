@@ -44,7 +44,22 @@ The preview defaults to 4,000 Unicode code points, including the summary and any
 
 Failure detection and credential redaction use heuristics. A failure can fall outside the scanned prefix or match no recognized pattern. Review previews before sharing because uncommon or multiline secret formats can escape the redactor. Use the producer's exit status to decide whether a command passed. The preview has its own exit status and may stop reading a long pipe at the scan cap.
 
-## Protocol for a future controlled evaluation
+## Paired release-gate task
+
+[The fixture and independent grader](https://github.com/RTDF8/task-orchestrator/blob/main/tools/paired_task.py) ship in the source tree. No CLI below runs a model. From a repository checkout create a fresh isolated directory outside the checkout.
+
+~~~sh
+python3 -I -B tools/paired_task.py prepare --dir ../release-check
+python3 -I -B tools/paired_task.py grade --answer ../answer.json
+~~~
+
+Give each fresh session only the same TASK.txt request and the same 1,800-line build.log. Keep the grader and answer files outside the task directory. The goal is to decide whether a software release can proceed. Evidence includes exact line numbers, the latest relevant terminal attempts, missing suites and superseded outcomes. The generator and oracle are deterministic. Tests pin both input files.
+
+For a small two-arm evaluation fix the same available model and reasoning effort, disable web access and nested delegation, and allow the same read-only local commands. Arm A explicitly skips this skill. Arm B applies the installed release, including its preflight and local tools. Keep cached input as measured. Use the same synthetic assignment in fresh sessions in A–B then B–A order to balance position. Do not select only the best attempt. Set a strict pass threshold of 100%, keep the model's original JSON and record command failures. Compare input including its cached subset, output including reasoning once, elapsed time and Standard credits at one rate card. Show the cost of unsuccessful attempts and report pass rates separately. If a client cannot run the test at all, document the infrastructure issue and restart the entire pair in a working client.
+
+This design isolates the effect of applying the skill in one workflow. It cannot establish the value of multi-model routing, cross-task learning or average savings across projects. Use the broader protocol below before drawing those conclusions.
+
+## Protocol for a broader controlled evaluation
 
 1. Pre-register fixture tasks, seeds, repetition counts, model and reasoning settings, and acceptance criteria. Include small edits, larger reviews, tasks with comparable warm and cold cache conditions, and tasks with varied output volume. Use repositories or fixtures approved for the evaluation. Freeze the Codex version and starting workspace state.
 2. Run each task in all three arms. Use stock Codex with the same leader settings and the skill disabled. Use a fixed-delegation policy with a preselected eligible worker for the delegation-eligible tasks and a documented direct fallback. Use adaptive Task Orchestrator exactly as published. Give all arms the same task prompt, tool availability and completion criteria. Use the same context tools in the two orchestrated arms to isolate routing in their comparison. To isolate compaction, repeat the orchestrated arms with compaction toggled under a predefined rule.

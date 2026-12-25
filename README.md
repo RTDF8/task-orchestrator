@@ -12,7 +12,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-0BSD-177665" alt="0BSD"></a>
 </p>
 
-<p align="center"><strong>Keep the decisions in your main chat. Delegate the work that pays off.</strong></p>
+<p align="center"><strong>Plan multi-step work in Codex, test strategies on the current task, and reuse verified local experience.</strong></p>
 
 <p align="center">
   <a href="https://rtdf8.github.io/task-orchestrator/"><strong>Install in Codex</strong></a> ·
@@ -43,7 +43,7 @@ To install yourself, download and extract **`task-orchestrator-X.Y.Z.zip`** from
 | Windows | Double-click `Install-Windows.cmd` or run `py -3.13 -I -B install.py` |
 | macOS / Linux | Run `python3 -I -B install.py` |
 
-Updating from v1? Run the installer (`install.py`) from the latest release with `--update`.
+Upgrading from v1 or v2 to 3.0? Review your profile settings and run the 3.0 installer (`install.py`) with `--update`. Major upgrades require a manual install.
 
 The default installer adds the skill, installs optional readers in an isolated Python environment and backs up existing instructions before adding a marked rule to your Codex profile. It uses a nonempty `AGENTS.override.md` first, then `AGENTS.md`. This affects **all projects in that profile**. Your selected chat model stays in place.
 
@@ -64,7 +64,17 @@ Look for `task-orchestrator/SKILL.md` in the activity trace. The profile rule as
 
 For delegated work, the skill considers models and reasoning levels currently available to your Codex client and profile. It looks for options that meet the task’s quality requirements and have applicable pricing. It weighs the cost of mistakes, cached input, output, context transfer and retries. The main chat keeps the final check. You can ask it to skip agents or use a specific model.
 
-## What’s new in 2.0
+## What’s new in 3.0
+
+**Check a strategy on the current task.** When a strategy check fits the task and budget, the harness proposes an approach, probes it with a bounded check, composes the result and verifies it against the acceptance criteria. It supports deterministic text previews and structured strategies. An experiment adds no automatic model calls and must avoid repeating actions with side effects.
+
+**Set an experiment budget.** Extra estimated cost is capped at 15% of the baseline in Performance, 5% in Balanced, 1% in Economy and 0% in Critical. Adaptive uses the cap for its effective mode. Multi-step forecasts account for cached input and remain estimates.
+
+**Reuse verified local experience.** With local statistics enabled, a strategy can become preferred after two wins supported by verified paired evidence. That preference can be rolled back. Metering requires measured counters. Learning updates a local strategy preference and leaves model weights untouched.
+
+Task Orchestrator’s harness is an independent implementation inspired by Google Research’s work, with no vendor dependency or affiliation. [Harness](task-orchestrator/references/harness.md) · [Measurement](task-orchestrator/references/measurement.md) · [Forecasts](task-orchestrator/references/forecast.md) · [Research repository](https://github.com/google-research/harness2) · [Paper](https://arxiv.org/abs/2610.14224)
+
+## Routing modes
 
 | Mode | When to use it |
 | --- | --- |
@@ -74,7 +84,7 @@ For delegated work, the skill considers models and reasoning levels currently av
 | **Economy** | Gives more weight to conserving usage within the quality requirements. |
 | **Critical** | Conserves scarce usage by prioritizing lower-cost options that still meet quality and risk requirements. |
 
-Codex sessions on the same subscription share account usage. The credit estimates below describe individual tasks and are separate from the account’s remaining limits. Context compaction keeps the state needed to resume work when the conversation is condensed. [Adaptive routing](task-orchestrator/references/adaptive.md) · [Benchmarks](BENCHMARKS.md)
+Codex sessions on the same subscription share account usage. The credit estimates below describe individual tasks and are separate from the account’s remaining limits. Context compaction keeps the state needed to resume work when the conversation is condensed. [Adaptive routing](task-orchestrator/references/adaptive.md) · [Cost-model benchmarks](BENCHMARKS.md)
 
 ## How the skill picks the lower-cost option
 
@@ -87,7 +97,7 @@ The skill is active in both columns. It estimates two ways to do each task and c
 | Change a button label | **0.2600** | 0.9972 | Edit directly |
 | Collect results from many test reports | 11.3900 | **5.8169** | Delegate extraction |
 
-These are **simulated Codex Standard credits** using the [bundled rates](task-orchestrator/scripts/standard.json) from 2026-12-25. Actual token use, quality, account limits and charges can differ. The calculator models cache misses and cannot force a cache hit. [Reproduce both estimates](EXAMPLES.md) or check the [current rates](https://learn.chatgpt.com/docs/pricing).
+These examples illustrate the routing cost model. The figures are **simulated Codex Standard credits** using the [bundled rates](task-orchestrator/scripts/standard.json) from 2026-12-25. Actual token use, quality, account limits and charges can differ. The calculator models cache misses and cannot force a cache hit. [Reproduce both estimates](EXAMPLES.md) or check the [current rates](https://learn.chatgpt.com/docs/pricing).
 
 ## Your controls
 

@@ -91,7 +91,9 @@ def pick_task_effort(task, model, levels, mode, risk):
 
 def select(args, state, rates, home, use_stats=False):
     """All candidates must pass the caller's task-specific quality and access checks."""
-    work = ROUTE["checked"](tuple(args.work))
+    forecast = module("forecast")["forecast"]
+    projection = forecast(args.work, steps=args.steps, growth=args.growth, reuse=args.reuse)
+    work = tuple(projection["tokens"])
     fixed = ROUTE["checked"](tuple(args.fixed))
     extra = ROUTE["checked"](tuple(args.leader_extra))
     brief = ROUTE["checked"](tuple(args.worker_extra))
@@ -106,6 +108,7 @@ def select(args, state, rates, home, use_stats=False):
     if args.leader not in rates:
         answer["reason"] = "unpriced_main_model"
         return answer
+    answer["direct_tokens"] = list(work)
     mode = state["mode"]
     required = D(str(POLICY["modes"][mode]["minimum_gain"]))
     answer["minimum_saving_percent"] = float(required * 100)
@@ -126,8 +129,8 @@ def select(args, state, rates, home, use_stats=False):
             answer["excluded"][model] = "unreviewed_model_or_no_suitable_effort"
             continue
         retry = args.retry
-        job = list(args.worker_work if args.worker_work is not None else work)
-        observed = 0
+        raw = args.worker_work if args.worker_work is not None else work
+        info = None
         if history:
             try:
                 info = history(home, args.task, args.size, model, effort)
@@ -135,19 +138,22 @@ def select(args, state, rates, home, use_stats=False):
                 info = None
                 answer["history_warning"] = "aggregate data unavailable"
             if info and info["verified"] >= POLICY["history"]["min_verified"]:
-                observed = info["verified"]
                 if info["success_rate"] < POLICY["history"]["success_floor"]:
                     answer["excluded"][model] = "below_verified_quality_floor"
                     continue
-                retry = max(retry, D(str(info["retry_rate"])))
-                per_pass = info["mean_output"] / (1 + info["mean_retries"])
-                job[2] = max(job[2], math.ceil(per_pass))
+        predicted = forecast(raw, history=info, min_verified=POLICY["history"]["min_verified"])
+        job = predicted["tokens"]
+        observed = predicted["verified"]
+        retry = max(retry, D(str(predicted["retry_floor"])))
         base, cost, saving, limit = ROUTE["evaluate"](
             rates, args.leader, model, work, fixed, extra, brief,
             args.miss, retry, tuple(job))
         row = dict(model=model, effort=effort, estimated_credits=float(cost),
                    saving_percent=round(float(saving), 2), verified_history=observed,
-                   retry=float(retry), estimated_output=job[2])
+                   retry=float(retry), estimated_output=job[2], worker_tokens=job,
+                   calibration=predicted["source"], warnings=predicted["warnings"],
+                   worker_credits=float(cost - ROUTE["credits"](fixed, rates[args.leader])
+                                        - ROUTE["credits"](extra, rates[args.leader])))
         answer["estimates"].append(row)
         if cost < base and saving >= required * 100 and (best is None or cost < best[0]):
             best = cost, row
@@ -224,6 +230,11 @@ def main():
                           ("leader-extra", (1200, 0, 200)), ("worker-extra", (800, 0, 150))):
         item.add_argument("--" + flag, nargs=3, type=int, default=default,
                           metavar=("INPUT", "CACHED", "OUTPUT"), required=flag == "work")
+    item.add_argument("--steps", type=int, default=1)
+    item.add_argument("--growth", type=int, default=0)
+    item.add_argument("--reuse", type=D, default=D(0))
+    item.add_argument("--probe-spent", type=float, default=0)
+    item.add_argument("--next-probe", type=float)
     item.add_argument("--miss", type=D, default=D("1"))
     item.add_argument("--retry", type=D, default=D("0.15"))
     args = parser.parse_args()
@@ -273,6 +284,8 @@ def main():
         result["probe_warnings"] = data["warnings"]
     if args.command != "plan":
         return result
+    if args.steps < 1 or args.growth < 0 or not args.reuse.is_finite() or not 0 <= args.reuse <= 1:
+        raise ValueError("Check projection inputs.")
     if args.no_agents or args.risk == "high" or not args.eligible or not result["models"]:
         result["decision"] = {"action":"direct", "reason":
             ("no_agents" if args.no_agents else "retain_high_risk_decision" if args.risk == "high"
@@ -288,6 +301,17 @@ def main():
             result["assumptions"] = dict(cache_miss=float(args.miss), retry=float(args.retry),
                                          leader_extra=args.leader_extra, worker_extra=args.worker_extra)
             result["decision"] = select(args, result, rates, home, prefs["statistics"])
+    decision = result["decision"]
+    signal = "overrun" if any(r["warnings"] for r in decision.get("estimates", [])) else (
+        "context" if args.steps > 1 else "neutral")
+    result["harness"] = module("harness")["propose"](
+        home, args.task, args.size, result["mode"], decision.get("direct_credits", 0),
+        signal=signal, risk=args.risk, spent=args.probe_spent, next_cost=args.next_probe,
+        enabled=prefs["statistics"])
+    if args.no_agents:
+        result["harness"]["candidates"] = {}
+        result["harness"]["reuse"] = []
+        result["harness"]["apply"] = []
     del result["models"]
     return result
 

@@ -6,7 +6,7 @@
 
 [Open Task Orchestrator in Codex](https://rtdf8.github.io/task-orchestrator/). The page starts in English with the global rule, automatic updates and local statistics selected. Choose your settings and review the prepared request before sending it in the local app. You can also copy the request or send [the agent guide](INSTALL_FOR_AGENTS.md). No Git client is required. A link alone grants no permission to change a profile.
 
-## Version 2 controls
+## Profile settings
 
 The installer stores preferences in `skill-runtimes/task-orchestrator/settings.json`. For a manual installation without flags, the defaults are Adaptive, update notifications, no statistics and no routing summary. Existing selections are retained unless overridden. Run these examples in the installed skill directory. On Windows substitute `py -3.13` for `python3`.
 
@@ -16,7 +16,7 @@ python3 -I -B scripts/orchestrate.py configure --mode adaptive --updates auto
 python3 -I -B scripts/orchestrate.py configure --statistics on --show-report on
 ~~~
 
-Each command changes only the named settings. For a live check omit `--offline`. To opt out use `--statistics off --show-report off --updates manual` with `configure`. See [local measurements](task-orchestrator/references/stats.md) and [adaptive routing](task-orchestrator/references/adaptive.md).
+Each command changes only the named settings. For a live check omit `--offline`. To opt out use `--statistics off --show-report off --updates manual` with `configure`. With statistics enabled, the skill can meter consumption when measured counters are available and learn from verified paired evidence. [Local statistics](task-orchestrator/references/stats.md) · [Measurement](task-orchestrator/references/measurement.md) · [Strategy checks and rollback](task-orchestrator/references/harness.md) · [Adaptive routing](task-orchestrator/references/adaptive.md)
 
 ## Choose a setup
 
@@ -83,6 +83,8 @@ To add the rule separately, run `python3 -I -B scripts/activate.py` from the ins
 For a shared repository, an alternative is to place the nested skill in `.agents/skills/task-orchestrator/`. Avoid duplicate installations. Set up dependencies for each machine, and use your team's project instructions if you want project-specific guidance. [How Codex uses skills](https://learn.chatgpt.com/docs/build-skills)
 
 ## Updates
+
+To upgrade from v1 or v2 to 3.0, download and extract the 3.0 release and review your existing settings. From the extracted folder, run `py -3.13 -I -B install.py --update` on Windows or `python3 -I -B install.py --update` on macOS and Linux. Major upgrades require a manual install, even with automatic updates enabled.
 
 The installer accepts the same preferences as the controller. Use `--update --mode adaptive --updates auto` for an upgrade with automatic compatible releases. Checks run at most once per UTC day at multistep preflight. Auto mode trusts the GitHub publisher. It verifies the asset digest and refuses a new major version, changed dependencies or modified local files. See [forced checks, rollback and the optional SessionStart hook](task-orchestrator/references/adaptive.md#updates-and-an-optional-session-hook).
 

@@ -12,7 +12,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-0BSD-177665" alt="0BSD"></a>
 </p>
 
-<p align="center"><strong>由主对话做决定，把值得委派的工作交给代理。</strong></p>
+<p align="center"><strong>在 Codex 中规划多步骤任务，在当前任务中检验策略，并复用经过验证的本地经验。</strong></p>
 
 <p align="center">
   <a href="https://rtdf8.github.io/task-orchestrator/"><strong>在 Codex 中安装</strong></a> ·
@@ -43,7 +43,7 @@
 | Windows | 双击 `Install-Windows.cmd`，或运行 `py -3.13 -I -B install.py` |
 | macOS / Linux | 运行 `python3 -I -B install.py` |
 
-从 1.x 升级时，请在运行最新发布版本的安装程序（`install.py`）时加上 `--update`。
+从 1.x 或 2.x 升级到 3.0 时，请先检查配置设置，再运行 3.0 安装程序（`install.py`）并加上 `--update`。跨主版本升级需要手动执行。
 
 默认情况下，安装程序会添加技能，在独立的 Python 环境中安装可选的文件读取库，并备份现有指令，再向 Codex 配置中添加一条带标记的规则。如果 `AGENTS.override.md` 非空，就使用该文件，否则使用 `AGENTS.md`。此规则会影响**该配置下的所有项目**。对话继续使用你选定的模型。
 
@@ -64,7 +64,17 @@
 
 考虑委派时，技能会检查当前 Codex 客户端和配置中可用的模型与推理级别，从中寻找满足任务质量要求且有适用费率的方案。估算还会考虑出错成本、缓存输入、输出、上下文交接和重试。最终核验仍由主对话完成。你可以指定模型，也可以要求跳过代理。
 
-## 2.0 新功能
+## 3.0 新功能
+
+**在当前任务中检验策略。** 任务与预算允许时，评估流程先提出方案，进行范围受限的试验，再整合结果并按验收标准验证。它支持确定性的文本预览和结构化策略。试验不会自动增加模型调用，也应避免重复执行具有副作用的操作。
+
+**限制试验预算。** 试验的额外估算成本以基线为准，Performance 模式最多增加 15%，Balanced 为 5%，Economy 为 1%，Critical 为 0%。Adaptive 使用所选模式的上限。多步骤预测会计入已缓存的输入，结果仍是估算值。
+
+**复用经过验证的本地经验。** 启用本地统计后，策略在两次经验证的配对比较中胜出后，可以成为首选策略。该设置可以回退。只有拿到实际计数时才记录用量。学习过程更新本地策略偏好，模型权重保持原样。
+
+Task Orchestrator 的评估机制是受 Google Research 启发的独立实现，无供应商依赖，也不存在隶属关系。[策略评估](task-orchestrator/references/harness.md) · [度量](task-orchestrator/references/measurement.md) · [预测](task-orchestrator/references/forecast.md) · [研究仓库](https://github.com/google-research/harness2) · [论文](https://arxiv.org/abs/2610.14224)
+
+## 任务分配模式
 
 | 模式 | 工作方式 |
 | --- | --- |
@@ -74,7 +84,7 @@
 | **Economy** | 在达到质量要求的前提下，更注重节省额度。 |
 | **Critical** | 剩余额度紧张时，对消耗采用最严格的限制。 |
 
-同一订阅下的 Codex 会话共享用量额度。下文的积分估算以单项任务为单位，与账号的剩余额度分开计算。对话上下文压缩时会保留恢复工作所需的信息。[自适应模式](task-orchestrator/references/adaptive.md) · [基准测试](BENCHMARKS.md)
+同一订阅下的 Codex 会话共享用量额度。下文的积分估算以单项任务为单位，与账号的剩余额度分开计算。对话上下文压缩时会保留恢复工作所需的信息。[自适应模式](task-orchestrator/references/adaptive.md) · [成本模型基准测试](BENCHMARKS.md)
 
 ## 技能如何选择成本更低的方案
 
@@ -87,7 +97,7 @@ Task Orchestrator 在委派之前会自动比较可行的方案，包括由主�
 | 修改按钮文案 | **0.2600** | 0.9972 | 由主对话直接修改 |
 | 从大量测试报告中提取证据 | 11.3900 | **5.8169** | 将提取工作交给代理 |
 
-表中单位为 **Codex Standard 积分**，数值按 2026-12-25 的[随附费率](task-orchestrator/scripts/standard.json)模拟得出。实际的令牌用量、结果质量、账号限额和费用可能不同。计算器会模拟缓存未命中的情况，实际能否命中取决于缓存。[复现两项估算](EXAMPLES.md)，或查阅[当前费率](https://learn.chatgpt.com/docs/pricing)。
+这些示例展示了任务分配成本模型的计算结果。表中单位为 **Codex Standard 积分**，数值按 2026-12-25 的[随附费率](task-orchestrator/scripts/standard.json)模拟得出。实际的令牌用量、结果质量、账号限额和费用可能不同。计算器会模拟缓存未命中的情况，实际能否命中取决于缓存。[复现两项估算](EXAMPLES.md)，或查阅[当前费率](https://learn.chatgpt.com/docs/pricing)。
 
 ## 安装和使用选项
 

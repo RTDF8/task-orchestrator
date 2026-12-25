@@ -14,6 +14,9 @@ SOURCE = Path(__file__).resolve().parent / NAME
 FILES = (
     "SKILL.md", "VERSION", "agents/openai.yaml", "references/checks.md",
     "references/tools.md", "references/stats.md", "references/adaptive.md",
+    "references/harness.md", "references/measurement.md", "references/forecast.md",
+    "scripts/experience.py", "scripts/forecast.py", "scripts/harness.py",
+    "scripts/logprobe.py", "scripts/measure.py",
     "scripts/activate.py", "scripts/aggregate.py", "scripts/bridge.py",
     "scripts/compact.py", "scripts/compare.py", "scripts/context.py",
     "scripts/orchestrate.py", "scripts/policy.json", "scripts/pricing.py",
