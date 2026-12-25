@@ -1,0 +1,94 @@
+{
+  "efforts": [
+    "none",
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max",
+    "ultra",
+    "persistent"
+  ],
+  "families": {
+    "gpt-6.3-astra": "astra",
+    "gpt-6.2-astra": "astra",
+    "gpt-6-astra": "astra",
+    "gpt-6.2-sol": "sol",
+    "gpt-6.1-sol": "sol",
+    "gpt-6-sol": "sol",
+    "gpt-5.6-sol": "sol",
+    "gpt-6.1-terra": "terra",
+    "gpt-5.6-terra": "terra",
+    "gpt-6-luna": "luna",
+    "gpt-5.6-luna": "luna"
+  },
+  "task_floors": {
+    "extract": {
+      "luna": "low",
+      "terra": "low",
+      "sol": "low",
+      "astra": "low"
+    },
+    "code": {
+      "sol": "medium",
+      "astra": "medium"
+    },
+    "visual": {
+      "terra": "medium",
+      "sol": "medium",
+      "astra": "medium"
+    },
+    "writing": {
+      "sol": "medium",
+      "astra": "medium"
+    },
+    "research": {
+      "sol": "medium",
+      "astra": "medium"
+    },
+    "planning": {
+      "sol": "medium",
+      "astra": "medium"
+    },
+    "review": {
+      "sol": "high",
+      "astra": "medium"
+    },
+    "data": {
+      "sol": "medium",
+      "astra": "medium"
+    }
+  },
+  "modes": {
+    "performance": {
+      "minimum_gain": 0.2,
+      "minimum_effort": "high",
+      "max_excerpts": 4500
+    },
+    "balanced": {
+      "minimum_gain": 0.1,
+      "minimum_effort": "medium",
+      "max_excerpts": 2800
+    },
+    "economy": {
+      "minimum_gain": 0.05,
+      "minimum_effort": "low",
+      "max_excerpts": 1800
+    },
+    "critical": {
+      "minimum_gain": 0.03,
+      "minimum_effort": "low",
+      "max_excerpts": 1000
+    }
+  },
+  "limits": {
+    "critical_percent": 10,
+    "economy_percent": 30,
+    "pace_ratio": 0.65
+  },
+  "history": {
+    "min_verified": 10,
+    "success_floor": 0.85
+  }
+}

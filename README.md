@@ -15,7 +15,8 @@
 <p align="center"><strong>Keep the decisions in your main chat. Delegate the work that pays off.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/RTDF8/task-orchestrator/archive/refs/heads/main.zip"><strong>Download ZIP</strong></a> ·
+  <a href="https://rtdf8.github.io/task-orchestrator/"><strong>Install in Codex</strong></a> ·
+  <a href="https://github.com/RTDF8/task-orchestrator/releases/latest">Release ZIP</a> ·
   <a href="INSTALL.md">Installation</a> ·
   <a href="EXAMPLES.md">Run the examples</a> ·
   <a href="task-orchestrator/SKILL.md">Read the skill</a>
@@ -29,12 +30,18 @@ For a one-line edit, Codex just makes the edit.
 
 ## Get started
 
-[Download and extract the ZIP](https://github.com/RTDF8/task-orchestrator/archive/refs/heads/main.zip). You need Python 3.11+ with venv and pip. We recommend 3.13. Review the [installer](install.py) and [profile rule](task-orchestrator/scripts/activate.py) before running them.
+The install page opens a new chat in your local Codex app with the installation request filled in. Send the request to start. If the app doesn’t open, copy the request from the page and paste it into a new Codex chat. No Git is needed.
+
+You can also paste one link to the [agent installation guide](INSTALL_FOR_AGENTS.md) into a chat with an AI agent that can run local commands. The agent may ask you to confirm.
+
+To install yourself, download and extract **`task-orchestrator-X.Y.Z.zip`** from the [latest release](https://github.com/RTDF8/task-orchestrator/releases/latest). You need Python 3.11+ with venv and pip. We recommend 3.13. Review the [installer](install.py) and [profile rule](task-orchestrator/scripts/activate.py) before running them.
 
 | System | From the extracted folder |
 | --- | --- |
 | Windows | Double-click `Install-Windows.cmd` or run `py -3.13 -I -B install.py` |
 | macOS / Linux | Run `python3 -I -B install.py` |
+
+Updating from v1? Run the installer (`install.py`) from the latest release with `--update`.
 
 The default installer adds the skill, installs optional readers in an isolated Python environment and backs up existing instructions before adding a marked rule to your Codex profile. It uses a nonempty `AGENTS.override.md` first, then `AGENTS.md`. This affects **all projects in that profile**. Your selected chat model stays in place.
 
@@ -42,7 +49,7 @@ Open a new Codex chat and try this without naming the skill.
 
 > Review this repository's installation instructions. Compare them with the installer, list any mismatches and draft a corrected paragraph. Leave the files unchanged.
 
-Look for `task-orchestrator/SKILL.md` in the activity trace. The rule asks Codex to load the skill for multistep tasks. An agent launch is optional. For an explicit request, prefix your prompt with `$task-orchestrator`. Restart Codex if discovery needs a refresh.
+Look for `task-orchestrator/SKILL.md` in the activity trace. The profile rule asks Codex to read the skill for multistep tasks. An agent launch is optional. For an explicit request, prefix your prompt with `$task-orchestrator`. Restart Codex if discovery needs a refresh.
 
 ## How it chooses
 
@@ -53,7 +60,19 @@ Look for `task-orchestrator/SKILL.md` in the activity trace. The rule asks Codex
 | Decide whether to roll out sign-up changes | Assess risk and recommend whether to ship | Match acceptance criteria to pull requests, tests and open bugs |
 | Reconcile exports | Decide grouping rules and verify exceptions | A local script totals every row |
 
-The skill checks available models and reasoning levels. It weighs task difficulty, the cost of mistakes, cached input, output, context transfer and retries. The main chat keeps the final check. You can ask it to skip agents or use a specific model. Available controls vary by client and profile.
+For delegated work, the skill considers models and reasoning levels currently available to your Codex client and profile. It looks for options that meet the task’s quality requirements and have applicable pricing. It weighs the cost of mistakes, cached input, output, context transfer and retries. The main chat keeps the final check. You can ask it to skip agents or use a specific model.
+
+## What’s new in 2.0
+
+| Mode | When to use it |
+| --- | --- |
+| **Adaptive** (default) | Adjusts to the remaining quota in each usage window Codex can report. Falls back to Balanced when account data is unavailable. |
+| **Performance** | Gives more weight to capability and quality. |
+| **Balanced** | Balances expected quality and cost. |
+| **Economy** | Gives more weight to conserving usage within the quality requirements. |
+| **Critical** | Conserves scarce usage by prioritizing lower-cost options that still meet quality and risk requirements. |
+
+Codex sessions on the same subscription share account usage. The credit estimates below describe individual tasks and are separate from the account’s remaining limits. Context compaction keeps the state needed to resume work when the conversation is condensed. [Adaptive routing](task-orchestrator/references/adaptive.md) · [Benchmarks](BENCHMARKS.md)
 
 ## How the skill picks the lower-cost option
 
@@ -70,12 +89,20 @@ These are **simulated Codex Standard credits** using the [bundled rates](task-or
 
 ## Your controls
 
+For example, run this from the installed skill folder to use Adaptive mode and opt into automatic updates and local statistics.
+
+```sh
+python -I -B scripts/orchestrate.py configure --mode adaptive --updates auto --statistics on
+```
+
+- **Update notifications** are the default. Use `--updates auto` to opt in to updates at the next multistep preflight, with at most one check per UTC day. Automatic updates apply verified, compatible releases and protect local edits. Use `--updates manual` to handle updates yourself.
+- **Local statistics** are off by default. `--statistics on` stores aggregate statistics on this device without prompts or identifiers.
 - **Skip the profile edit** with `--no-global-rule`. To remove an existing managed rule, run the installer with `--remove-rule`. The skill stays installed.
-- **Install offline** with `--core-only`. This skips optional libraries. The profile rule is still added unless you opt out.
+- **Install offline** with `--core-only`. This skips optional document readers. The profile rule is still added unless you opt out.
 - **Use the built-in skill installer** to copy just [the skill folder](task-orchestrator). To add the profile rule separately, follow [the activation steps](INSTALL.md#skill-only).
 - **Keep data transfers small.** Document search and spreadsheet totals run locally. The pricing request sends no task content. Codex still processes prompts and any excerpts you share under your account settings. The chat audit runs only on request.
 
-[Installation and removal](INSTALL.md) · [Local tools](task-orchestrator/references/tools.md) · [Verification checklist](task-orchestrator/references/checks.md) · [Offline tests](tests)
+[Installation and removal](INSTALL.md) · [Local tools](task-orchestrator/references/tools.md) · [Verification checklist](task-orchestrator/references/checks.md) · [Offline tests](https://github.com/RTDF8/task-orchestrator/tree/main/tests)
 
 ## License
 

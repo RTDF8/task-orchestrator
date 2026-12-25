@@ -15,7 +15,8 @@
 <p align="center"><strong>Conserva las decisiones en el chat principal. Delega cuando compense.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/RTDF8/task-orchestrator/archive/refs/heads/main.zip"><strong>Descargar ZIP</strong></a> ·
+  <a href="https://rtdf8.github.io/task-orchestrator/"><strong>Instalar en Codex</strong></a> ·
+  <a href="https://github.com/RTDF8/task-orchestrator/releases/latest">ZIP de la versión</a> ·
   <a href="INSTALL.md">Instalación</a> ·
   <a href="EXAMPLES.md">Ejecutar los ejemplos</a> ·
   <a href="task-orchestrator/SKILL.md">Leer la descripción de la habilidad</a>
@@ -29,12 +30,18 @@ Si solo hay que editar una línea, Codex hace el cambio directamente.
 
 ## Primeros pasos
 
-[Descarga y descomprime el ZIP](https://github.com/RTDF8/task-orchestrator/archive/refs/heads/main.zip). Necesitas Python 3.11 o posterior con venv y pip. Recomendamos la versión 3.13. Revisa el [instalador](install.py) y la [regla del perfil](task-orchestrator/scripts/activate.py) antes de ejecutarlos.
+La página de instalación abre un chat nuevo en tu aplicación local de Codex con la solicitud de instalación ya escrita. Envíala para empezar. Si la aplicación no se abre, copia la solicitud de la página y pégala en un chat nuevo de Codex. No necesitas Git.
+
+También puedes pegar un único enlace a la [guía de instalación para agentes](INSTALL_FOR_AGENTS.md) en un chat con un agente de IA que pueda ejecutar comandos locales. El agente puede pedirte confirmación.
+
+Si prefieres instalar la habilidad por tu cuenta, descarga **`task-orchestrator-X.Y.Z.zip`** de la [última versión](https://github.com/RTDF8/task-orchestrator/releases/latest) y descomprímelo. Necesitas Python 3.11 o posterior con venv y pip. Recomendamos la versión 3.13. Revisa el [instalador](install.py) y la [regla del perfil](task-orchestrator/scripts/activate.py) antes de ejecutarlos.
 
 | Sistema | Desde la carpeta descomprimida |
 | --- | --- |
 | Windows | Haz doble clic en `Install-Windows.cmd` o ejecuta `py -3.13 -I -B install.py` |
 | macOS / Linux | Ejecuta `python3 -I -B install.py` |
+
+Para actualizar desde la versión 1, ejecuta el instalador (`install.py`) de la última versión con `--update`.
 
 De forma predeterminada, el instalador añade la habilidad, instala las bibliotecas de lectura opcionales en un entorno de Python aislado y crea una copia de seguridad de las instrucciones existentes antes de añadir una regla delimitada por marcadores a tu perfil de Codex. Usa `AGENTS.override.md` si contiene instrucciones y, en caso contrario, usa `AGENTS.md`. El cambio afecta a **todos los proyectos de ese perfil**. El chat sigue usando el modelo que elegiste.
 
@@ -42,7 +49,7 @@ Abre un chat nuevo en Codex y prueba esta petición sin mencionar la habilidad.
 
 > Revisa las instrucciones de instalación de este repositorio. Compáralas con el instalador, enumera las discrepancias y redacta un párrafo corregido. Deja los archivos tal como están.
 
-Busca `task-orchestrator/SKILL.md` en el registro de actividad. La regla indica a Codex que cargue la habilidad para las tareas de varios pasos. El uso de agentes es opcional. Para invocarlo de forma explícita, empieza tu petición con `$task-orchestrator`. Si Codex aún no detecta la habilidad, reinícialo.
+Busca `task-orchestrator/SKILL.md` en el registro de actividad. La regla del perfil pide a Codex que lea la habilidad para las tareas de varios pasos. El uso de agentes es opcional. Para invocarla de forma explícita, empieza tu petición con `$task-orchestrator`. Si Codex aún no detecta la habilidad, reinícialo.
 
 ## Cómo decide qué delegar
 
@@ -53,7 +60,19 @@ Busca `task-orchestrator/SKILL.md` en el registro de actividad. La regla indica 
 | Decidir si se lanza el nuevo flujo de registro | Determinar qué bloquea el lanzamiento y recomendar si conviene seguir adelante o aplazarlo | Vincular los criterios de aceptación con las pull requests, las pruebas y los errores abiertos |
 | Conciliar datos exportados | Definir las reglas de agrupación y verificar las excepciones | Un script local calcula los totales con todas las filas |
 
-La habilidad comprueba qué modelos y niveles de razonamiento están disponibles. Sopesa la dificultad de la tarea, el coste de los errores, la entrada en caché, la salida, la transferencia de contexto y los reintentos. La verificación final queda en el chat principal. Puedes pedirle que trabaje sin agentes o que utilice un modelo concreto. Las opciones disponibles dependen del cliente y del perfil.
+Al delegar, la habilidad tiene en cuenta los modelos y niveles de razonamiento disponibles en tu cliente y perfil de Codex. Busca opciones que cumplan los requisitos de calidad de la tarea y tengan tarifas aplicables. Sopesa el coste de los errores, la entrada en caché, la salida, la transferencia de contexto y los reintentos. La verificación final queda en el chat principal. Puedes pedirle que trabaje sin agentes o que utilice un modelo concreto.
+
+## Novedades en la versión 2.0
+
+| Modo | Cómo funciona |
+| --- | --- |
+| **Adaptive** (predeterminado) | Se ajusta al uso restante en los periodos que Codex puede consultar. Si faltan los datos de la cuenta, aplica Balanced. |
+| **Performance** | Da más peso a la capacidad del modelo y a la calidad. |
+| **Balanced** | Equilibra la calidad esperada y el coste. |
+| **Economy** | Da más peso al ahorro de cuota dentro de los requisitos de calidad. |
+| **Critical** | Aplica el criterio más estricto de gasto cuando queda poca cuota. |
+
+Las sesiones de Codex de una misma suscripción comparten la cuota. Las estimaciones en créditos de abajo corresponden a tareas individuales y son independientes del límite restante de la cuenta. Al compactarse el contexto, se conserva el estado necesario para retomar el trabajo. [Selección adaptativa](task-orchestrator/references/adaptive.md) · [Pruebas de rendimiento](BENCHMARKS.md)
 
 ## Cómo elige la habilidad la opción de menor coste
 
@@ -70,12 +89,20 @@ Las cifras son **estimaciones en créditos de Codex Standard obtenidas por simul
 
 ## Opciones de instalación y uso
 
-- **Omite el cambio en el perfil** con `--no-global-rule`. Para quitar una regla que añadió el instalador, ejecútalo con `--remove-rule`. La habilidad sigue instalado.
-- **Instala sin conexión** con `--core-only`. Este modo omite las bibliotecas opcionales. La regla del perfil se añade de forma predeterminada y puedes omitirla.
-- **Usa el instalador de habilidades integrado** para copiar solo [la carpeta dla habilidad](task-orchestrator). Para añadir la regla del perfil por separado, sigue [los pasos de activación](INSTALL.md#skill-only).
+Por ejemplo, ejecuta este comando desde la carpeta de la habilidad instalada para usar el modo Adaptive y activar las actualizaciones automáticas y las estadísticas locales.
+
+```sh
+python -I -B scripts/orchestrate.py configure --mode adaptive --updates auto --statistics on
+```
+
+- **Avisos de actualización.** Son el comportamiento predeterminado. Con `--updates auto`, la comprobación se realiza al preparar la próxima tarea de varios pasos, como máximo una vez al día en UTC. Las actualizaciones automáticas aplican versiones verificadas y compatibles y protegen los cambios locales. Usa `--updates manual` para gestionar las actualizaciones por tu cuenta.
+- **Estadísticas locales.** Están desactivadas de forma predeterminada. Con `--statistics on` se guardan estadísticas agregadas en el dispositivo sin guardar peticiones ni identificadores.
+- **Omite el cambio en el perfil** con `--no-global-rule`. Para quitar una regla que añadió el instalador, ejecútalo con `--remove-rule`. La habilidad sigue instalada.
+- **Instala sin conexión** con `--core-only`. Este modo omite las bibliotecas de lectura opcionales. La regla del perfil se añade de forma predeterminada y puedes omitirla.
+- **Usa el instalador de habilidades integrado** para copiar solo [la carpeta de la habilidad](task-orchestrator). Para añadir la regla del perfil por separado, sigue [los pasos de activación](INSTALL.md#skill-only).
 - **Limita la transferencia de datos.** Las búsquedas en documentos y los cálculos de totales en hojas de cálculo se hacen en local. La consulta de tarifas no envía contenido de la tarea. Codex procesa tus peticiones y los fragmentos que compartas según la configuración de tu cuenta. La auditoría de chats solo se ejecuta cuando la solicitas.
 
-[Instalación y desinstalación](INSTALL.md) · [Herramientas locales](task-orchestrator/references/tools.md) · [Lista de comprobaciones](task-orchestrator/references/checks.md) · [Pruebas sin conexión](tests)
+[Instalación y desinstalación](INSTALL.md) · [Herramientas locales](task-orchestrator/references/tools.md) · [Lista de comprobaciones](task-orchestrator/references/checks.md) · [Pruebas sin conexión](https://github.com/RTDF8/task-orchestrator/tree/main/tests)
 
 ## Licencia
 

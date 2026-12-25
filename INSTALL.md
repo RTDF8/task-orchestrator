@@ -2,6 +2,22 @@
 
 [English overview](README.md) · [Инструкция на русском](INSTALL.ru.md) · [Examples](EXAMPLES.md)
 
+## Install with one link
+
+[Open Task Orchestrator in Codex](https://rtdf8.github.io/task-orchestrator/). Choose your settings and review the prepared request before sending it in the local app. You can also copy the request or send [the agent guide](INSTALL_FOR_AGENTS.md). No Git client is required. A link alone grants no permission to change a profile.
+
+## Version 2 controls
+
+The installer stores preferences in `skill-runtimes/task-orchestrator/settings.json`. The defaults are Adaptive, update notifications, no statistics and no routing summary. Existing selections are retained unless overridden. Run these examples in the installed skill directory. On Windows substitute `py -3.13` for `python3`.
+
+~~~sh
+python3 -I -B scripts/orchestrate.py status --offline
+python3 -I -B scripts/orchestrate.py configure --mode adaptive --updates auto
+python3 -I -B scripts/orchestrate.py configure --statistics on --show-report on
+~~~
+
+Each command changes only the named settings. For a live check omit `--offline`. To opt out use `--statistics off --show-report off --updates manual` with `configure`. See [local measurements](task-orchestrator/references/stats.md) and [adaptive routing](task-orchestrator/references/adaptive.md).
+
 ## Choose a setup
 
 | Goal | Option | Changes profile guidance | Installs optional libraries |
@@ -15,7 +31,7 @@ You can also [copy the skill folder](#skill-only) with the built-in installer. A
 
 ## Default installation
 
-[Download the repository ZIP](https://github.com/RTDF8/task-orchestrator/archive/refs/heads/main.zip) and extract it, or clone the repository. Open the directory containing `install.py`. Review [the installation code](install.py), [the profile edit](task-orchestrator/scripts/activate.py) and [the optional packages](task-orchestrator/scripts/requirements.txt).
+[Download the latest stable distribution ZIP](https://github.com/RTDF8/task-orchestrator/releases/latest) and extract it, or clone the repository. Open the directory containing `install.py`. Review [the installation code](install.py), [the profile edit](task-orchestrator/scripts/activate.py) and [the optional packages](task-orchestrator/scripts/requirements.txt).
 
 Use [Python](https://www.python.org/downloads/) 3.11 or newer. Python 3.13 is recommended. The full install needs venv, pip, internet access and compatible package wheels. You can install the core offline if your platform lacks wheels. The scripts need no OpenAI API key.
 
@@ -67,6 +83,8 @@ To add the rule separately, run `python3 -I -B scripts/activate.py` from the ins
 For a shared repository, an alternative is to place the nested skill in `.agents/skills/task-orchestrator/`. Avoid duplicate installations. Set up dependencies for each machine, and use your team's project instructions if you want project-specific guidance. [How Codex uses skills](https://learn.chatgpt.com/docs/build-skills)
 
 ## Updates
+
+The installer accepts the same preferences as the controller. Use `--update --mode adaptive --updates auto` for an upgrade with automatic compatible releases. Checks run at most once per UTC day at multistep preflight. Auto mode trusts the GitHub publisher. It verifies the asset digest and refuses a new major version, changed dependencies or modified local files. See [forced checks, rollback and the optional SessionStart hook](task-orchestrator/references/adaptive.md#updates-and-an-optional-session-hook).
 
 Download the new version and review the changes. Run the same install command with `--update` and your chosen flags. A different existing skill moves to a timestamped backup before replacement. If you previously used `--no-global-rule`, pass it again to keep that preference. Modified instruction blocks require manual review.
 

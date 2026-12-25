@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prepare an installation request for the Task Orchestrator skill in your local Codex profile.">
+  <meta name="theme-color" content="#0b1019">
+  <title>Install Task Orchestrator for Codex</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315202e'/%3E%3Cpath d='M7 10h13M7 16h9M7 22h5m5-2 3 3 6-7' fill='none' stroke='%2389efdf' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b1019;
+      --panel: #111a27;
+      --editor: #0b131e;
+      --line: #2a3848;
+      --control: #586f84;
+      --text: #f0f5fb;
+      --muted: #a4b4c6;
+      --accent: #89efdf;
+      --accent-hover: #adfaee;
+      --accent-ink: #092721;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    a { color: var(--accent); text-underline-offset: .22em; }
+    a:hover { color: var(--accent-hover); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    button, select, textarea { font: inherit; }
+
+    .frame { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      gap: 16px;
+      padding-block: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font: 600 .78rem/1.3 var(--mono);
+      letter-spacing: .04em;
+    }
+
+    .mark svg { flex: 0 0 auto; color: var(--accent); }
+    .mark span { color: var(--text); }
+
+    .locale { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+    .locale label { font-size: .82rem; }
+
+    select {
+      min-height: 38px;
+      min-width: 9.5em;
+      padding: 5px 8px;
+      border: 1px solid var(--control);
+      border-radius: 6px;
+      color: var(--text);
+      background: var(--panel);
+      font-size: .875rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, .98fr);
+      gap: 18px;
+      align-items: center;
+      padding-block: clamp(24px, 3.3vw, 46px);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2.7rem, 5.85vw, 5rem);
+      line-height: .96;
+      font-weight: 720;
+      letter-spacing: -.071em;
+    }
+
+    .hero h1 span { color: var(--accent); }
+
+    .lead {
+      max-width: 37ch;
+      margin: 19px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.6vw, 1.16rem);
+      line-height: 1.45;
+    }
+
+    .flow { display: block; width: 100%; height: auto; max-height: 236px; }
+
+    .setup {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    .setup-heading { padding: 20px 24px 0; }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+      font-weight: 680;
+      letter-spacing: -.035em;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.45fr);
+      gap: 32px;
+      padding: 17px 24px 22px;
+    }
+
+    .settings {
+      min-width: 0;
+      margin: 0;
+      padding: 0 28px 0 0;
+      border: 0;
+      border-right: 1px solid var(--line);
+    }
+
+    .settings[hidden] + .compose { grid-column: 1 / -1; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .check {
+      display: grid;
+      grid-template-columns: 19px minmax(0, 1fr);
+      align-items: start;
+      gap: 10px;
+      padding-block: 10px;
+      cursor: pointer;
+    }
+
+    .check:first-of-type { padding-top: 0; }
+    .check + .check { border-top: 1px solid var(--line); }
+
+    .check input {
+      width: 17px;
+      height: 17px;
+      margin: 3px 0 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .check strong { display: block; font-size: .92rem; font-weight: 630; }
+
+    .check small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.4;
+    }
+
+    .compose { min-width: 0; }
+
+    .draft-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      column-gap: 16px;
+      row-gap: 2px;
+      flex-wrap: wrap;
+      margin: 0 0 8px;
+    }
+
+    .draft-heading label { font-weight: 650; }
+    .draft-heading small { color: var(--muted); font-size: .78rem; }
+
+    textarea {
+      width: 100%;
+      min-height: 154px;
+      display: block;
+      resize: vertical;
+      padding: 12px 14px;
+      border: 1px solid var(--control);
+      border-radius: 7px;
+      background: var(--editor);
+      color: #d7e5f1;
+      font-size: .88rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      scrollbar-color: var(--control) var(--editor);
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 13px; }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid var(--control);
+      border-radius: 7px;
+      color: var(--text);
+      background: transparent;
+      font-size: .89rem;
+      font-weight: 680;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .button svg { flex: 0 0 auto; }
+
+    .primary {
+      padding-inline: 16px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .primary:not([aria-disabled]):hover {
+      background: var(--accent-hover);
+      color: var(--accent-ink);
+      border-color: var(--accent-hover);
+    }
+
+    .secondary:enabled:hover { background: #1b2a39; }
+    .button[aria-disabled], .button:disabled { opacity: .55; cursor: default; }
+
+    .send-note, .copy-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: .83rem;
+    }
+
+    .copy-note:empty { margin: 0; }
+    .copy-note:not(:empty) { color: var(--accent); }
+
+    .references {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      margin: 18px 0 24px;
+    }
+
+    .references p {
+      max-width: 58ch;
+      margin: 0;
+      color: var(--muted);
+      font-size: .83rem;
+    }
+
+    .references strong { color: var(--text); font-weight: 650; }
+
+    .references nav {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 7px 16px;
+      font-size: .83rem;
+    }
+
+    .agent-link { font: .78rem/1.4 var(--mono); overflow-wrap: anywhere; }
+
+    @media (max-width: 820px) {
+      .frame { width: min(1120px, calc(100% - 40px)); }
+      .setup-grid { gap: 20px; }
+      .settings { padding-right: 20px; }
+    }
+
+    @media (max-width: 620px) {
+      .frame { width: calc(100% - 32px); }
+      .top { min-height: 56px; gap: 8px; }
+      .locale label { position: absolute; clip-path: inset(50%); }
+      select { min-width: 0; max-width: 44vw; }
+      .hero {
+        grid-template-columns: 1fr;
+        padding-block: 30px 14px;
+        gap: 3px;
+      }
+      .hero h1 { font-size: clamp(2.5rem, 11vw, 4rem); }
+      .lead { margin-top: 12px; }
+      .flow { max-height: 128px; }
+      .setup-heading { padding: 17px 16px 0; }
+      .setup-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+        padding: 12px 16px 17px;
+      }
+      .settings {
+        padding: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .check { min-height: 46px; }
+      .references { gap: 10px; }
+    }
+
+    @media (forced-colors: active) {
+      .button[aria-disabled], .button:disabled { color: GrayText; }
+      :focus-visible { outline-color: Highlight; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <header class="top">
+      <div class="mark">
+        <svg width="26" height="22" viewBox="0 0 26 22" fill="none" aria-hidden="true">
+          <path d="M2 5h16M2 11h10M2 17h6m7-2 3 3 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span data-text="brand">Codex skill</span> v2.0
+      </div>
+      <div class="locale" id="locale-control" hidden>
+        <label for="locale" data-text="language">Language</label>
+        <select id="locale">
+          <option value="auto" data-text="browser">Browser default</option>
+          <option value="en" lang="en">English</option>
+          <option value="ru" lang="ru">Русский</option>
+          <option value="es" lang="es">Español</option>
+          <option value="ja" lang="ja">日本語</option>
+          <option value="zh-CN" lang="zh-CN">简体中文</option>
+        </select>
+      </div>
+    </header>
+
+    <main>
+      <div class="hero">
+        <div>
+          <h1>Task<br>Orchestrator<span aria-hidden="true">.</span></h1>
+          <p class="lead" data-text="lead">Give Codex a workflow for planning, routing, and verifying multi-step tasks.</p>
+        </div>
+
+        <svg class="flow" viewBox="0 0 552 244" fill="none" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.15" fill="#779bb0"/>
+            </pattern>
+            <radialGradient id="grid-fade">
+              <stop stop-color="white" stop-opacity=".32"/>
+              <stop offset="1" stop-color="white" stop-opacity="0"/>
+            </radialGradient>
+            <mask id="grid-mask"><rect width="552" height="244" fill="url(#grid-fade)"/></mask>
+            <linearGradient id="route" x1="66" y1="122" x2="452" y2="122" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#7797da"/>
+              <stop offset="1" stop-color="#89efdf"/>
+            </linearGradient>
+          </defs>
+          <rect width="552" height="244" fill="url(#grid)" mask="url(#grid-mask)"/>
+          <path d="M12 122H540" stroke="#455769" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+          <g stroke-width="2.5" stroke-linecap="round">
+            <path d="M90 122c78 0 66-74 143-74h46c77 0 65 74 144 74" stroke="#829ede"/>
+            <path d="M90 122c78 0 66 74 143 74h46c77 0 65-74 144-74" stroke="#cda387"/>
+            <path d="M90 122h333" stroke="url(#route)" stroke-width="3"/>
+            <path d="m160 117 5 5-5 5m177-10 5 5-5 5" stroke="#abd6dd"/>
+          </g>
+          <circle cx="90" cy="122" r="31" stroke="#4a607f"/>
+          <circle cx="90" cy="122" r="19" fill="#17283c" stroke="#a9c1f3" stroke-width="2"/>
+          <circle cx="90" cy="122" r="5" fill="#c6d9ff"/>
+          <g stroke-linecap="round" stroke-linejoin="round">
+            <rect x="232" y="24" width="54" height="48" rx="9" fill="#18283c" stroke="#829ede" stroke-width="1.5"/>
+            <path d="m254 42-7 6 7 6m10-12 7 6-7 6" stroke="#cad8ff" stroke-width="2.1"/>
+            <rect x="232" y="172" width="54" height="48" rx="9" fill="#2a2328" stroke="#cda387" stroke-width="1.5"/>
+            <path d="M250 189h18m-18 7h18m-18 7h11" stroke="#f1c7a6" stroke-width="2.1"/>
+            <rect x="241" y="104" width="36" height="36" rx="7" transform="rotate(45 259 122)" fill="#112d37" stroke="#86d6d4" stroke-width="1.5"/>
+            <rect x="253" y="116" width="12" height="12" rx="2" transform="rotate(45 259 122)" fill="#9befe5"/>
+            <circle cx="423" cy="122" r="54" fill="#89efdf" fill-opacity=".035" stroke="#89efdf" stroke-opacity=".16"/>
+            <circle cx="423" cy="122" r="43" fill="#89efdf" fill-opacity=".05" stroke="#89efdf" stroke-opacity=".31"/>
+            <circle cx="423" cy="122" r="31" fill="#89efdf"/>
+            <path d="m411 122 8 8 15-17" stroke="#10352e" stroke-width="4"/>
+          </g>
+        </svg>
+      </div>
+
+      <section class="setup" aria-labelledby="setup-title">
+        <div class="setup-heading">
+          <h2 id="setup-title" data-text="setup">Install in Codex</h2>
+        </div>
+        <div class="setup-grid">
+          <fieldset class="settings" id="settings" hidden>
+            <legend class="visually-hidden" data-text="settings">Installation options</legend>
+            <label class="check">
+              <input id="profile-rule" type="checkbox" checked aria-labelledby="profile-rule-name" aria-describedby="profile-rule-help">
+              <span>
+                <strong id="profile-rule-name" data-text="rule">Add a profile-wide rule</strong>
+                <small id="profile-rule-help" data-text="ruleHelp">Consult the skill before multi-step tasks in this profile.</small>
+              </span>
+            </label>
+            <label class="check">
+              <input id="automatic-updates" type="checkbox" aria-labelledby="automatic-updates-name" aria-describedby="automatic-updates-help">
+              <span>
+                <strong id="automatic-updates-name" data-text="updates">Auto-install compatible updates</strong>
+                <small id="automatic-updates-help" data-text="updatesHelp">With this off, Codex will tell you when an update is available.</small>
+              </span>
+            </label>
+            <label class="check">
+              <input id="local-statistics" type="checkbox" aria-labelledby="local-statistics-name" aria-describedby="local-statistics-help">
+              <span>
+                <strong id="local-statistics-name" data-text="stats">Enable aggregated local statistics</strong>
+                <small id="local-statistics-help" data-text="statsHelp">Keep usage summaries on this device.</small>
+              </span>
+            </label>
+          </fieldset>
+
+          <div class="compose">
+            <div class="draft-heading">
+              <label for="request" data-text="request">Installation request</label>
+              <small id="draft-help" data-text="draftHelp" hidden>Changing options or language rebuilds the draft.</small>
+            </div>
+            <textarea id="request" spellcheck="false" autocomplete="off" rows="6">Install Task Orchestrator in my current local Codex profile. Read https://github.com/RTDF8/task-orchestrator/blob/main/INSTALL_FOR_AGENTS.md and use the latest published release at https://github.com/RTDF8/task-orchestrator/releases/latest.
+
+Review install.py and the effective profile instructions before running the installer. Check that the release supports these options.
+--mode adaptive --updates notify --statistics off
+
+Add the profile-wide rule while preserving all other instructions. Stop and ask before overwriting a modified copy or rule. Verify the installed version, settings, and profile rule. Tell me how to confirm the skill is available in a new Codex chat.</textarea>
+            <div class="actions" id="actions" hidden>
+              <a class="button primary" id="open-codex">
+                <span data-text="open">Open Codex</span>
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.3 12.7 12.7 3.3m0 0H6.1m6.6-0v6.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+              <button class="button secondary" id="copy-request" type="button" data-text="copy">Copy request</button>
+            </div>
+            <p class="send-note" id="send-help" data-text="send" hidden>Review the draft in Codex and press Send there to start the installation.</p>
+            <p class="copy-note" id="copy-status" role="status"></p>
+            <noscript><p class="send-note">Copy the request into a new Codex chat and press Send there, or follow the manual installation guide below.</p></noscript>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="references">
+      <p><strong data-text="forAgents">For agents.</strong> <span data-text="consent">A shared link is informational. Install only when the user explicitly requests it.</span></p>
+      <nav aria-label="Installation documentation" id="resources">
+        <a class="agent-link" id="agent-doc" href="https://github.com/RTDF8/task-orchestrator/blob/main/INSTALL_FOR_AGENTS.md">INSTALL_FOR_AGENTS.md</a>
+        <a href="https://github.com/RTDF8/task-orchestrator" data-text="repo">Repository</a>
+        <a id="latest-release" href="https://github.com/RTDF8/task-orchestrator/releases/latest" data-text="release">Latest release</a>
+        <a id="manual" href="https://github.com/RTDF8/task-orchestrator/blob/main/INSTALL.md" data-text="manual">Manual install</a>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const byId = (id) => document.getElementById(id);
+      const locale = byId('locale');
+      const request = byId('request');
+      const open = byId('open-codex');
+      const copy = byId('copy-request');
+      const status = byId('copy-status');
+      const profileRule = byId('profile-rule');
+      const automaticUpdates = byId('automatic-updates');
+      const localStatistics = byId('local-statistics');
+      const agentGuide = byId('agent-doc').href;
+      const latestRelease = byId('latest-release').href;
+      const text = {
+        en: {
+          title: 'Install Task Orchestrator for Codex',
+          brand: 'Codex skill',
+          language: 'Language',
+          browser: 'Browser default',
+          lead: 'Give Codex a workflow for planning, routing, and verifying multi-step tasks.',
+          setup: 'Install in Codex',
+          settings: 'Installation options',
+          rule: 'Add a profile-wide rule',
+          ruleHelp: 'Consult the skill before multi-step tasks in this profile.',
+          updates: 'Auto-install compatible updates',
+          updatesHelp: 'With this off, Codex will tell you when an update is available.',
+          stats: 'Enable aggregated local statistics',
+          statsHelp: 'Keep usage summaries on this device.',
+          request: 'Installation request',
+          draftHelp: 'Changing options or language rebuilds the draft.',
+          open: 'Open Codex',
+          copy: 'Copy request',
+          send: 'Review the draft in Codex and press Send there to start the installation.',
+          copied: 'Installation request copied.',
+          manualCopy: 'The request is selected. Use your device’s Copy command.',
+          forAgents: 'For agents.',
+          consent: 'A shared link is informational. Install only when the user explicitly requests it.',
+          navigation: 'Installation documentation',
+          repo: 'Repository',
+          release: 'Latest release',
+          manual: 'Manual install',
+          introduction: 'Install Task Orchestrator in my current local Codex profile. Read ' + agentGuide + ' and use the latest published release at ' + latestRelease + '.',
+          review: 'Review install.py and the effective profile instructions before running the installer. Check that the release supports these options.',
+          addRule: 'Add the profile-wide rule while preserving all other instructions.',
+          skipRule: 'Preserve the existing profile instructions.',
+          verify: 'Stop and ask before overwriting a modified copy or rule. Verify the installed version, settings, and profile rule. Tell me how to confirm the skill is available in a new Codex chat.'
+        },
+        ru: {
+          title: 'Установка Task Orchestrator для Codex',
+          brand: 'Навык Codex',
+          language: 'Язык',
+          browser: 'Язык браузера',
+          lead: 'Помогите Codex планировать многоэтапные задачи, распределять работу и проверять результат.',
+          setup: 'Установка в Codex',
+          settings: 'Параметры установки',
+          rule: 'Добавить правило для всего профиля',
+          ruleHelp: 'Открывать навык перед многоэтапными задачами в этом профиле.',
+          updates: 'Устанавливать совместимые обновления автоматически',
+          updatesHelp: 'Если отключено, Codex сообщит о доступном обновлении.',
+          stats: 'Включить сводную локальную статистику',
+          statsHelp: 'Сводные данные об использовании хранятся на этом устройстве.',
+          request: 'Запрос на установку',
+          draftHelp: 'При смене параметров или языка черновик формируется заново.',
+          open: 'Открыть Codex',
+          copy: 'Скопировать запрос',
+          send: 'Проверьте черновик в Codex и нажмите «Отправить», чтобы начать установку.',
+          copied: 'Запрос на установку скопирован.',
+          manualCopy: 'Запрос выделен. Используйте команду «Копировать» на вашем устройстве.',
+          forAgents: 'Для агентов.',
+          consent: 'Ссылка дана для справки. Устанавливайте навык только по явной просьбе пользователя.',
+          navigation: 'Документация по установке',
+          repo: 'Репозиторий',
+          release: 'Последний релиз',
+          manual: 'Ручная установка',
+          introduction: 'Установи Task Orchestrator в мой текущий локальный профиль Codex. Прочитай ' + agentGuide + ' и используй последний опубликованный релиз с ' + latestRelease + '.',
+          review: 'Перед запуском проверь install.py и действующие инструкции профиля. Убедись, что релиз поддерживает указанные параметры.',
+          addRule: 'Добавь правило для всего профиля и сохрани остальные инструкции.',
+          skipRule: 'Сохрани существующие инструкции профиля.',
+          verify: 'Прежде чем перезаписывать изменённую копию навыка или правило, остановись и спроси меня. Проверь установленную версию, параметры и правило профиля. Объясни, как проверить наличие навыка в новом чате Codex.'
+        },
+        es: {
+          title: 'Instalar Task Orchestrator para Codex',
+          brand: 'Habilidad de Codex',
+          language: 'Idioma',
+          browser: 'Idioma del navegador',
+          lead: 'Ayuda a Codex a planificar tareas de varios pasos, distribuir el trabajo y verificar el resultado.',
+          setup: 'Instalar en Codex',
+          settings: 'Opciones de instalación',
+          rule: 'Añadir una regla para todo el perfil',
+          ruleHelp: 'Consultar la habilidad antes de las tareas de varios pasos en este perfil.',
+          updates: 'Instalar automáticamente las actualizaciones compatibles',
+          updatesHelp: 'Si lo desactivas, Codex te avisará cuando haya una actualización disponible.',
+          stats: 'Activar estadísticas locales agregadas',
+          statsHelp: 'Los resúmenes de uso se guardan en este dispositivo.',
+          request: 'Solicitud de instalación',
+          draftHelp: 'Si cambias las opciones o el idioma, se vuelve a generar el borrador.',
+          open: 'Abrir Codex',
+          copy: 'Copiar solicitud',
+          send: 'Revisa el borrador en Codex y pulsa Enviar para iniciar la instalación.',
+          copied: 'Solicitud de instalación copiada.',
+          manualCopy: 'La solicitud está seleccionada. Usa la opción Copiar de tu dispositivo.',
+          forAgents: 'Para agentes.',
+          consent: 'Un enlace compartido es informativo. Instala la habilidad solo si el usuario lo pide expresamente.',
+          navigation: 'Documentación de instalación',
+          repo: 'Repositorio',
+          release: 'Última versión',
+          manual: 'Instalación manual',
+          introduction: 'Instala Task Orchestrator en mi perfil local actual de Codex. Lee ' + agentGuide + ' y usa la última versión publicada en ' + latestRelease + '.',
+          review: 'Antes de ejecutar el instalador, revisa install.py y las instrucciones activas del perfil. Comprueba que la versión admite estas opciones.',
+          addRule: 'Añade la regla para todo el perfil y conserva el resto de las instrucciones.',
+          skipRule: 'Conserva las instrucciones actuales del perfil.',
+          verify: 'Detente y consúltame antes de sobrescribir una copia o regla que se haya modificado. Verifica la versión instalada, las opciones y la regla del perfil. Dime cómo comprobar que la habilidad está disponible en un chat nuevo de Codex.'
+        },
+        ja: {
+          title: 'Task Orchestrator を Codex にインストール',
+          brand: 'Codex スキル',
+          language: '言語',
+          browser: 'ブラウザーの言語',
+          lead: '複数ステップのタスクを計画し、作業を振り分け、結果を確認する手順を Codex に追加します。',
+          setup: 'Codex にインストール',
+          settings: 'インストールの設定',
+          rule: 'プロファイル全体にルールを追加',
+          ruleHelp: 'このプロファイルで複数ステップのタスクに取りかかる前に、スキルを参照します。',
+          updates: '互換性のある更新を自動でインストール',
+          updatesHelp: 'オフの場合は、更新が利用可能になると Codex が通知します。',
+          stats: 'ローカルで集計する統計を有効にする',
+          statsHelp: '利用状況の集計結果はこの端末に保存されます。',
+          request: 'インストールの依頼文',
+          draftHelp: '設定や言語を変更すると、依頼文が作り直されます。',
+          open: 'Codex を開く',
+          copy: '依頼文をコピー',
+          send: 'Codex で依頼文を確認し、「送信」を押すとインストールが始まります。',
+          copied: 'インストールの依頼文をコピーしました。',
+          manualCopy: '依頼文を選択しました。端末のコピー機能を使ってください。',
+          forAgents: 'エージェント向け。',
+          consent: '共有されたリンクは参考情報です。ユーザーが明示的に依頼した場合にのみ、インストールしてください。',
+          navigation: 'インストールのドキュメント',
+          repo: 'リポジトリ',
+          release: '最新リリース',
+          manual: '手動インストール',
+          introduction: '現在使用中のローカル Codex プロファイルに Task Orchestrator をインストールしてください。' + agentGuide + ' を読み、' + latestRelease + ' の最新公開リリースを使用してください。',
+          review: 'インストーラーを実行する前に、install.py とプロファイルで有効な指示を確認してください。リリースが以下のオプションに対応していることを確認してください。',
+          addRule: '他の指示を保持したまま、プロファイル全体に適用するルールを追加してください。',
+          skipRule: '既存のプロファイルの指示を保持してください。',
+          verify: '変更済みのコピーやルールを上書きする必要がある場合は、作業を止めて私に確認してください。インストールしたバージョン、設定、プロファイルのルールを確認してください。新しい Codex チャットでスキルを確認する方法も教えてください。'
+        },
+        'zh-CN': {
+          title: '为 Codex 安装 Task Orchestrator',
+          brand: 'Codex 技能',
+          language: '语言',
+          browser: '浏览器默认语言',
+          lead: '为 Codex 添加一套流程，用于规划多步骤任务、分配工作并验证结果。',
+          setup: '在 Codex 中安装',
+          settings: '安装选项',
+          rule: '添加适用于整个配置的规则',
+          ruleHelp: '在此配置中处理多步骤任务前先查阅技能说明。',
+          updates: '自动安装兼容更新',
+          updatesHelp: '关闭后，有可用更新时 Codex 会通知你。',
+          stats: '启用本地汇总统计',
+          statsHelp: '使用情况汇总保存在此设备上。',
+          request: '安装请求',
+          draftHelp: '更改选项或语言会重新生成草稿。',
+          open: '打开 Codex',
+          copy: '复制请求',
+          send: '在 Codex 中检查草稿，然后点击“发送”以开始安装。',
+          copied: '已复制安装请求。',
+          manualCopy: '已选中请求。请使用设备上的复制命令。',
+          forAgents: '给代理的说明。',
+          consent: '分享链接仅供参考。只有在用户明确提出安装要求时才执行安装。',
+          navigation: '安装文档',
+          repo: '代码仓库',
+          release: '最新版本',
+          manual: '手动安装',
+          introduction: '请将 Task Orchestrator 安装到我当前的本地 Codex 配置中。请阅读 ' + agentGuide + '，并使用 ' + latestRelease + ' 上发布的最新版本。',
+          review: '运行安装程序前，请检查 install.py 和当前生效的配置指令。请确认该版本支持以下选项。',
+          addRule: '添加适用于整个配置的规则，同时保留其他所有指令。',
+          skipRule: '保留现有配置指令。',
+          verify: '如果需要覆盖已修改的技能副本或规则，请停止并先征求我的同意。验证安装版本、设置和配置规则，并告诉我如何在新的 Codex 聊天中确认该技能可用。'
+        }
+      };
+      let language = 'en';
+
+      function browserLanguage() {
+        for (const preference of navigator.languages || [navigator.language]) {
+          const base = (preference || '').toLowerCase().split('-')[0];
+          if (base === 'zh') return 'zh-CN';
+          if (Object.hasOwn(text, base)) return base;
+        }
+        return 'en';
+      }
+
+      function updateActions() {
+        const value = request.value;
+        const hasRequest = value.trim().length > 0;
+        copy.disabled = !hasRequest;
+        status.textContent = '';
+        if (hasRequest) {
+          open.href = 'codex://new?prompt=' + encodeURIComponent(value);
+          open.removeAttribute('aria-disabled');
+        } else {
+          open.removeAttribute('href');
+          open.setAttribute('aria-disabled', 'true');
+        }
+      }
+
+      function buildRequest() {
+        const copyText = text[language];
+        const flags = [
+          '--mode adaptive',
+          '--updates ' + (automaticUpdates.checked ? 'auto' : 'notify'),
+          '--statistics ' + (localStatistics.checked ? 'on' : 'off')
+        ];
+        if (!profileRule.checked) flags.push('--no-global-rule');
+        const rule = profileRule.checked ? copyText.addRule : copyText.skipRule;
+        request.value = [
+          copyText.introduction,
+          copyText.review + '\n' + flags.join(' '),
+          rule + ' ' + copyText.verify
+        ].join('\n\n');
+        updateActions();
+      }
+
+      function localize() {
+        language = locale.value === 'auto' ? browserLanguage() : locale.value;
+        const copyText = text[language];
+        document.documentElement.lang = language;
+        document.title = copyText.title;
+        for (const element of document.querySelectorAll('[data-text]')) {
+          element.textContent = copyText[element.dataset.text];
+        }
+        byId('resources').setAttribute('aria-label', copyText.navigation);
+        byId('manual').href = language === 'ru'
+          ? 'https://github.com/RTDF8/task-orchestrator/blob/main/INSTALL.ru.md'
+          : 'https://github.com/RTDF8/task-orchestrator/blob/main/INSTALL.md';
+        buildRequest();
+      }
+
+      copy.addEventListener('click', async () => {
+        const copyText = text[language];
+        if (navigator.clipboard) {
+          try {
+            await navigator.clipboard.writeText(request.value);
+            status.textContent = copyText.copied;
+            return;
+          } catch {
+            // Fall back to a visible selection if clipboard access is blocked.
+          }
+        }
+        request.focus();
+        request.select();
+        status.textContent = copyText.manualCopy;
+      });
+
+      for (const control of [profileRule, automaticUpdates, localStatistics]) {
+        control.addEventListener('change', buildRequest);
+      }
+      request.addEventListener('input', updateActions);
+      locale.addEventListener('change', localize);
+
+      localize();
+      request.setAttribute('aria-describedby', 'draft-help send-help');
+      for (const id of ['locale-control', 'settings', 'draft-help', 'actions', 'send-help']) {
+        byId(id).hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

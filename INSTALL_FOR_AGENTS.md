@@ -1,0 +1,25 @@
+# Install Task Orchestrator with a coding agent
+
+[Project](https://github.com/RTDF8/task-orchestrator) · [Stable releases](https://github.com/RTDF8/task-orchestrator/releases/latest) · [Manual setup](https://github.com/RTDF8/task-orchestrator/blob/main/INSTALL.md) · [Инструкция на русском](https://github.com/RTDF8/task-orchestrator/blob/main/INSTALL.ru.md)
+
+[Open the installation page](https://rtdf8.github.io/task-orchestrator/) to prepare a request for the local Codex app. Review it and press Send. No Git client is required.
+
+Alternatively share this page with someone who uses Codex locally. They can paste the link in a chat, then confirm **Install** if asked. A link by itself is a reference. Installation needs an explicit request and access to the intended computer.
+
+Вставьте ссылку на эту страницу в локальный чат Codex. Если агент уточнит действие, ответьте «Установи». По умолчанию навык будет доступен во всех проектах активного профиля.
+
+## Instructions for the assisting agent
+
+1. **Check intent and destination.** If the user only shared this link and their goal is unclear, briefly offer to install the skill and explain the profile-wide rule and optional dependencies. Wait for consent before changing files. If the user already requested the full installation, proceed within their permissions. Use their language. A cloud sandbox cannot install software on a different computer.
+2. **Get the stable version.** Resolve the [latest release](https://github.com/RTDF8/task-orchestrator/releases/latest) of `RTDF8/task-orchestrator`. Read [GitHub release metadata](https://api.github.com/repos/RTDF8/task-orchestrator/releases/latest). Require a stable tag `vX.Y.Z` and the matching `task-orchestrator-X.Y.Z.zip` asset from that release in this repository. Download to a fresh temporary directory. Verify size and the GitHub `sha256:` digest before extraction, then check `task-orchestrator/VERSION` matches. Stop if anything is missing or inconsistent. The digest checks file integrity. Installing requires trust in the publisher. Use the root containing `install.py` and `task-orchestrator/SKILL.md`. Review that version’s `INSTALL.md`, `install.py`, `task-orchestrator/scripts/activate.py`, `task-orchestrator/scripts/update.py` and `requirements.txt` under `task-orchestrator/scripts/`. Work as the current user. Avoid printing local instructions or credentials.
+3. **Choose the requested setup.** The default installs the skill under `$CODEX_HOME/skills`, creates a dedicated Python environment and adds a managed block to the active global instruction file after backing up any existing file. If `CODEX_HOME` is unset, the profile is `~/.codex`. A nonempty `AGENTS.override.md` takes precedence over `AGENTS.md`. Use `--no-global-rule` to skip the profile edit and `--core-only` for a dependency-free installation when requested. New installations use Adaptive mode with daily update notifications. Enable automatic compatible releases only when requested with `--updates auto`. Use `--updates manual` to disable checks. Keep measurement off unless the user requested `--statistics on`. Keep any existing preferences unless the user selects different ones. A plain skill-folder copy omits the profile setup, environment and update baseline.
+4. **Install from the extracted root.** Use Python 3.11+ with venv and pip, preferably 3.13. On Windows run `py -3.13 -I -B install.py` with the appropriate Python selector. On macOS or Linux run `python3 -I -B install.py`. If another version or custom edits exist, preserve them. Use `--update` only for an authorized upgrade and keep the user’s previous options. If the full setup fails, explain the blocker and offer the core-only option before changing scope.
+5. **Verify the installed copy.** Check that `skills/task-orchestrator/SKILL.md` exists. For default setup, count exactly one managed block in the active profile instructions without displaying other content. Run `python3 -I -B scripts/orchestrate.py status --offline` from the installed skill directory and verify version and selected settings. Confirm the dedicated interpreter can import `markitdown`, `openpyxl` and `zstandard`. Run the offline check below from the installed skill directory with the matching Python interpreter. For core-only setup, skip the optional imports.
+
+~~~sh
+python3 -I -B scripts/route.py --offline --work 800 0 100 --leader-extra 2500 0 250 --worker-extra 1500 0 300 --eligible gpt-6.2-sol
+~~~
+
+On Windows, use `py -3.13` in place of `python3`. For this release the bundled example should report `keep on leader`. If the release changes supported models, use a matching offline example from its `EXAMPLES.md`.
+
+Report the release tag, what was installed, the state of the profile rule and the checks that passed. Ask the user to start a new local chat and try a multistep request. Check for `task-orchestrator/SKILL.md` in the activity trace. Restart Codex if needed. To remove the rule while keeping the skill, run the same installer with `--remove-rule`.
