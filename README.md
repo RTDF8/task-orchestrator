@@ -30,6 +30,8 @@ For a one-line edit, Codex just makes the edit.
 
 ## Get started
 
+The setup page starts in English with the profile rule, automatic updates and local statistics selected. You can change the language and clear any option before sending.
+
 The install page opens a new chat in your local Codex app with the installation request filled in. Send the request to start. If the app doesn’t open, copy the request from the page and paste it into a new Codex chat. No Git is needed.
 
 You can also paste one link to the [agent installation guide](INSTALL_FOR_AGENTS.md) into a chat with an AI agent that can run local commands. The agent may ask you to confirm.
@@ -95,8 +97,8 @@ For example, run this from the installed skill folder to use Adaptive mode and o
 python -I -B scripts/orchestrate.py configure --mode adaptive --updates auto --statistics on
 ```
 
-- **Update notifications** are the default. Use `--updates auto` to opt in to updates at the next multistep preflight, with at most one check per UTC day. Automatic updates apply verified, compatible releases and protect local edits. Use `--updates manual` to handle updates yourself.
-- **Local statistics** are off by default. `--statistics on` stores aggregate statistics on this device without prompts or identifiers.
+- **Manual installs** default to update notifications. Use `--updates auto` to opt in to updates at the next multistep preflight, with at most one check per UTC day. Automatic updates apply verified, compatible releases and protect local edits. Use `--updates manual` to handle updates yourself.
+- **Local statistics** start off for manual installs. `--statistics on` stores aggregate statistics on this device without prompts or identifiers.
 - **Skip the profile edit** with `--no-global-rule`. To remove an existing managed rule, run the installer with `--remove-rule`. The skill stays installed.
 - **Install offline** with `--core-only`. This skips optional document readers. The profile rule is still added unless you opt out.
 - **Use the built-in skill installer** to copy just [the skill folder](task-orchestrator). To add the profile rule separately, follow [the activation steps](INSTALL.md#skill-only).

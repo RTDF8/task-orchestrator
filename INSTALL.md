@@ -4,11 +4,11 @@
 
 ## Install with one link
 
-[Open Task Orchestrator in Codex](https://rtdf8.github.io/task-orchestrator/). Choose your settings and review the prepared request before sending it in the local app. You can also copy the request or send [the agent guide](INSTALL_FOR_AGENTS.md). No Git client is required. A link alone grants no permission to change a profile.
+[Open Task Orchestrator in Codex](https://rtdf8.github.io/task-orchestrator/). The page starts in English with the global rule, automatic updates and local statistics selected. Choose your settings and review the prepared request before sending it in the local app. You can also copy the request or send [the agent guide](INSTALL_FOR_AGENTS.md). No Git client is required. A link alone grants no permission to change a profile.
 
 ## Version 2 controls
 
-The installer stores preferences in `skill-runtimes/task-orchestrator/settings.json`. The defaults are Adaptive, update notifications, no statistics and no routing summary. Existing selections are retained unless overridden. Run these examples in the installed skill directory. On Windows substitute `py -3.13` for `python3`.
+The installer stores preferences in `skill-runtimes/task-orchestrator/settings.json`. For a manual installation without flags, the defaults are Adaptive, update notifications, no statistics and no routing summary. Existing selections are retained unless overridden. Run these examples in the installed skill directory. On Windows substitute `py -3.13` for `python3`.
 
 ~~~sh
 python3 -I -B scripts/orchestrate.py status --offline

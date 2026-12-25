@@ -337,8 +337,7 @@
       <div class="locale" id="locale-control" hidden>
         <label for="locale" data-text="language">Language</label>
         <select id="locale">
-          <option value="auto" data-text="browser">Browser default</option>
-          <option value="en" lang="en">English</option>
+          <option value="en" lang="en" selected>English</option>
           <option value="ru" lang="ru">Русский</option>
           <option value="es" lang="es">Español</option>
           <option value="ja" lang="ja">日本語</option>
@@ -410,14 +409,14 @@
               </span>
             </label>
             <label class="check">
-              <input id="automatic-updates" type="checkbox" aria-labelledby="automatic-updates-name" aria-describedby="automatic-updates-help">
+              <input id="automatic-updates" type="checkbox" checked aria-labelledby="automatic-updates-name" aria-describedby="automatic-updates-help">
               <span>
                 <strong id="automatic-updates-name" data-text="updates">Auto-install compatible updates</strong>
                 <small id="automatic-updates-help" data-text="updatesHelp">With this off, Codex will tell you when an update is available.</small>
               </span>
             </label>
             <label class="check">
-              <input id="local-statistics" type="checkbox" aria-labelledby="local-statistics-name" aria-describedby="local-statistics-help">
+              <input id="local-statistics" type="checkbox" checked aria-labelledby="local-statistics-name" aria-describedby="local-statistics-help">
               <span>
                 <strong id="local-statistics-name" data-text="stats">Enable aggregated local statistics</strong>
                 <small id="local-statistics-help" data-text="statsHelp">Keep usage summaries on this device.</small>
@@ -433,7 +432,7 @@
             <textarea id="request" spellcheck="false" autocomplete="off" rows="6">Install Task Orchestrator in my current local Codex profile. Read https://github.com/RTDF8/task-orchestrator/blob/main/INSTALL_FOR_AGENTS.md and use the latest published release at https://github.com/RTDF8/task-orchestrator/releases/latest.
 
 Review install.py and the effective profile instructions before running the installer. Check that the release supports these options.
---mode adaptive --updates notify --statistics off
+--mode adaptive --updates auto --statistics on
 
 Add the profile-wide rule while preserving all other instructions. Stop and ask before overwriting a modified copy or rule. Verify the installed version, settings, and profile rule. Tell me how to confirm the skill is available in a new Codex chat.</textarea>
             <div class="actions" id="actions" hidden>
@@ -482,7 +481,6 @@ Add the profile-wide rule while preserving all other instructions. Stop and ask 
           title: 'Install Task Orchestrator for Codex',
           brand: 'Codex skill',
           language: 'Language',
-          browser: 'Browser default',
           lead: 'Give Codex a workflow for planning, routing, and verifying multi-step tasks.',
           setup: 'Install in Codex',
           settings: 'Installation options',
@@ -515,7 +513,6 @@ Add the profile-wide rule while preserving all other instructions. Stop and ask 
           title: 'Установка Task Orchestrator для Codex',
           brand: 'Навык Codex',
           language: 'Язык',
-          browser: 'Язык браузера',
           lead: 'Помогите Codex планировать многоэтапные задачи, распределять работу и проверять результат.',
           setup: 'Установка в Codex',
           settings: 'Параметры установки',
@@ -548,7 +545,6 @@ Add the profile-wide rule while preserving all other instructions. Stop and ask 
           title: 'Instalar Task Orchestrator para Codex',
           brand: 'Habilidad de Codex',
           language: 'Idioma',
-          browser: 'Idioma del navegador',
           lead: 'Ayuda a Codex a planificar tareas de varios pasos, distribuir el trabajo y verificar el resultado.',
           setup: 'Instalar en Codex',
           settings: 'Opciones de instalación',
@@ -581,7 +577,6 @@ Add the profile-wide rule while preserving all other instructions. Stop and ask 
           title: 'Task Orchestrator を Codex にインストール',
           brand: 'Codex スキル',
           language: '言語',
-          browser: 'ブラウザーの言語',
           lead: '複数ステップのタスクを計画し、作業を振り分け、結果を確認する手順を Codex に追加します。',
           setup: 'Codex にインストール',
           settings: 'インストールの設定',
@@ -614,7 +609,6 @@ Add the profile-wide rule while preserving all other instructions. Stop and ask 
           title: '为 Codex 安装 Task Orchestrator',
           brand: 'Codex 技能',
           language: '语言',
-          browser: '浏览器默认语言',
           lead: '为 Codex 添加一套流程，用于规划多步骤任务、分配工作并验证结果。',
           setup: '在 Codex 中安装',
           settings: '安装选项',
@@ -645,15 +639,6 @@ Add the profile-wide rule while preserving all other instructions. Stop and ask 
         }
       };
       let language = 'en';
-
-      function browserLanguage() {
-        for (const preference of navigator.languages || [navigator.language]) {
-          const base = (preference || '').toLowerCase().split('-')[0];
-          if (base === 'zh') return 'zh-CN';
-          if (Object.hasOwn(text, base)) return base;
-        }
-        return 'en';
-      }
 
       function updateActions() {
         const value = request.value;
@@ -687,7 +672,7 @@ Add the profile-wide rule while preserving all other instructions. Stop and ask 
       }
 
       function localize() {
-        language = locale.value === 'auto' ? browserLanguage() : locale.value;
+        language = locale.value;
         const copyText = text[language];
         document.documentElement.lang = language;
         document.title = copyText.title;

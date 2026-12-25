@@ -30,6 +30,8 @@ Si solo hay que editar una línea, Codex hace el cambio directamente.
 
 ## Primeros pasos
 
+La página se abre en inglés con la regla del perfil, las actualizaciones automáticas y las estadísticas locales seleccionadas. Puedes cambiar el idioma y desmarcar cualquier opción antes de enviar la solicitud.
+
 La página de instalación abre un chat nuevo en tu aplicación local de Codex con la solicitud de instalación ya escrita. Envíala para empezar. Si la aplicación no se abre, copia la solicitud de la página y pégala en un chat nuevo de Codex. No necesitas Git.
 
 También puedes pegar un único enlace a la [guía de instalación para agentes](INSTALL_FOR_AGENTS.md) en un chat con un agente de IA que pueda ejecutar comandos locales. El agente puede pedirte confirmación.
@@ -95,8 +97,8 @@ Por ejemplo, ejecuta este comando desde la carpeta de la habilidad instalada par
 python -I -B scripts/orchestrate.py configure --mode adaptive --updates auto --statistics on
 ```
 
-- **Avisos de actualización.** Son el comportamiento predeterminado. Con `--updates auto`, la comprobación se realiza al preparar la próxima tarea de varios pasos, como máximo una vez al día en UTC. Las actualizaciones automáticas aplican versiones verificadas y compatibles y protegen los cambios locales. Usa `--updates manual` para gestionar las actualizaciones por tu cuenta.
-- **Estadísticas locales.** Están desactivadas de forma predeterminada. Con `--statistics on` se guardan estadísticas agregadas en el dispositivo sin guardar peticiones ni identificadores.
+- **Avisos de actualización.** Son la opción predeterminada en la instalación manual. Con `--updates auto`, la comprobación se realiza al preparar la próxima tarea de varios pasos, como máximo una vez al día en UTC. Las actualizaciones automáticas aplican versiones verificadas y compatibles y protegen los cambios locales. Usa `--updates manual` para gestionar las actualizaciones por tu cuenta.
+- **Estadísticas locales.** En la instalación manual están desactivadas de forma predeterminada. Con `--statistics on` se guardan estadísticas agregadas en el dispositivo sin guardar peticiones ni identificadores.
 - **Omite el cambio en el perfil** con `--no-global-rule`. Para quitar una regla que añadió el instalador, ejecútalo con `--remove-rule`. La habilidad sigue instalada.
 - **Instala sin conexión** con `--core-only`. Este modo omite las bibliotecas de lectura opcionales. La regla del perfil se añade de forma predeterminada y puedes omitirla.
 - **Usa el instalador de habilidades integrado** para copiar solo [la carpeta de la habilidad](task-orchestrator). Para añadir la regla del perfil por separado, sigue [los pasos de activación](INSTALL.md#skill-only).
